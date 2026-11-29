@@ -2,7 +2,7 @@ import apiClient from './apiClient';
 
 export const vendorService = {
   login: async (payload) => {
-    // payload should be { phone_number, pin } or { telegram_chat_id, pin }
+    // payload should be { phone_number, pin }
     const response = await apiClient.post('/auth/vendor/login', payload);
     return response.data;
   },
