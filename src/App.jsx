@@ -27,6 +27,8 @@ import VendorDirectory from './pages/public/VendorDirectory';
 import { VendorAuthProvider } from './context/VendorAuthContext';
 import VendorLayout from './layouts/VendorLayout';
 import VendorLogin from './pages/vendor/VendorLogin';
+import VendorForgotPassword from './pages/vendor/VendorForgotPassword';
+import VendorResetPassword from './pages/vendor/VendorResetPassword';
 import VendorDashboard from './pages/vendor/VendorDashboard';
 import VendorOrdersFulfillment from './pages/vendor/VendorOrdersFulfillment';
 import VendorMenuManager from './pages/vendor/VendorMenuManager';
@@ -92,6 +94,8 @@ function App() {
         {/* Vendor Flow (Mobile PWA) */}
         <Route path="/vendor" element={<VendorApp />}>
           <Route path="login" element={<VendorLogin />} />
+          <Route path="forgot-password" element={<VendorForgotPassword />} />
+          <Route path="reset-password" element={<VendorResetPassword />} />
           <Route element={<VendorLayout />}>
             <Route path="dashboard" element={<VendorDashboard />} />
             <Route path="orders" element={<VendorOrdersFulfillment />} />

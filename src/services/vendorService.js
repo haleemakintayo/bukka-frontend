@@ -1,9 +1,73 @@
 import apiClient from './apiClient';
 
 export const vendorService = {
+  /** POST /auth/vendor/login — payload: { identifier, password } */
   login: async (payload) => {
-    // payload should be { phone_number, pin }
     const response = await apiClient.post('/auth/vendor/login', payload);
+    return response.data;
+  },
+
+  /** POST /auth/vendor/upgrade-password — legacy PIN-only vendor on-the-spot password setup */
+  upgradePassword: async (payload) => {
+    // payload: { phone_number, current_pin, new_password, email? }
+    const response = await apiClient.post('/auth/vendor/upgrade-password', payload);
+    return response.data;
+  },
+
+  /** POST /auth/vendor/forgot-password — request 30-min email reset link */
+  forgotPassword: async (identifier) => {
+    const response = await apiClient.post('/auth/vendor/forgot-password', { identifier });
+    return response.data;
+  },
+
+  /** POST /auth/vendor/reset-password — set new password with reset token */
+  resetPassword: async (token, newPassword) => {
+    const response = await apiClient.post('/auth/vendor/reset-password', {
+      token,
+      new_password: newPassword,
+    });
+    return response.data;
+  },
+
+  // ── Security & Action PIN Endpoints ──────────────────────────────────────
+
+  /** GET /vendors/me/security — security status (email, has_password, has_pin, pin_locked_until) */
+  getSecurityStatus: async () => {
+    const response = await apiClient.get('/vendors/me/security');
+    return response.data;
+  },
+
+  /** POST /vendors/me/security/verify-pin — verify 4-digit action PIN */
+  verifyPin: async (pin) => {
+    const response = await apiClient.post('/vendors/me/security/verify-pin', { pin });
+    return response.data;
+  },
+
+  /** POST /vendors/me/security/pin — set or change 4-digit action PIN */
+  setPin: async (payload) => {
+    // payload: { new_pin, current_password?, current_pin? }
+    const response = await apiClient.post('/vendors/me/security/pin', payload);
+    return response.data;
+  },
+
+  /** POST /vendors/me/security/password — change password (optional X-Vendor-PIN header) */
+  changePassword: async (payload, pin = null) => {
+    const config = pin ? { headers: { 'X-Vendor-PIN': pin } } : {};
+    const response = await apiClient.post('/vendors/me/security/password', payload, config);
+    return response.data;
+  },
+
+  /** PATCH /vendors/me/security/email — update recovery email */
+  updateEmail: async (payload, pin = null) => {
+    const config = pin ? { headers: { 'X-Vendor-PIN': pin } } : {};
+    const response = await apiClient.patch('/vendors/me/security/email', payload, config);
+    return response.data;
+  },
+
+  /** PATCH /vendors/me/bank-account — PIN-guarded self-service payout bank update */
+  updateBankAccount: async (payload, pin = null) => {
+    const config = pin ? { headers: { 'X-Vendor-PIN': pin } } : {};
+    const response = await apiClient.patch('/vendors/me/bank-account', payload, config);
     return response.data;
   },
 
@@ -39,8 +103,9 @@ export const vendorService = {
   },
 
   /** PATCH /vendors/me/settings — update notification phone number, operating hours, or global container cost */
-  updateStoreSettings: async (payload) => {
-    const response = await apiClient.patch('/vendors/me/settings', payload);
+  updateStoreSettings: async (payload, pin = null) => {
+    const config = pin ? { headers: { 'X-Vendor-PIN': pin } } : {};
+    const response = await apiClient.patch('/vendors/me/settings', payload, config);
     return response.data;
   },
 
@@ -112,14 +177,16 @@ export const vendorService = {
   },
 
   /** POST /vendors/me/orders/{orderId}/reject — reject order, reverse stock, notify customer */
-  rejectOrder: async (orderId, data = {}) => {
-    const response = await apiClient.post(`/vendors/me/orders/${orderId}/reject`, data);
+  rejectOrder: async (orderId, data = {}, pin = null) => {
+    const config = pin ? { headers: { 'X-Vendor-PIN': pin } } : {};
+    const response = await apiClient.post(`/vendors/me/orders/${orderId}/reject`, data, config);
     return response.data;
   },
 
   /** POST /vendors/me/orders/{orderId}/cancel — cancel in-progress order & reverse stock */
-  cancelOrder: async (orderId, data = {}) => {
-    const response = await apiClient.post(`/vendors/me/orders/${orderId}/cancel`, data);
+  cancelOrder: async (orderId, data = {}, pin = null) => {
+    const config = pin ? { headers: { 'X-Vendor-PIN': pin } } : {};
+    const response = await apiClient.post(`/vendors/me/orders/${orderId}/cancel`, data, config);
     return response.data;
   },
 

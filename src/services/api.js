@@ -26,6 +26,22 @@ export const resolveAssetUrl = (path) => (path ? buildApiUrl(path) : '');
 
 // ─── Error Message Extractor ──────────────────────────────────────────────────
 
+export const getApiErrorCode = (error) => {
+  const detail = error?.response?.data?.detail;
+  if (detail && typeof detail === 'object' && !Array.isArray(detail)) {
+    return detail.code || null;
+  }
+  return null;
+};
+
+export const getApiErrorDetail = (error) => {
+  const detail = error?.response?.data?.detail;
+  if (detail && typeof detail === 'object' && !Array.isArray(detail)) {
+    return detail;
+  }
+  return null;
+};
+
 export const getApiErrorMessage = (
   error,
   fallbackMessage = 'Something went wrong while contacting the server.'
@@ -37,6 +53,8 @@ export const getApiErrorMessage = (
     return detail.map((item) => item?.msg || item).filter(Boolean).join(', ');
   if (Array.isArray(errors))
     return errors.map((e) => e?.msg || e).filter(Boolean).join(', ');
+  if (detail && typeof detail === 'object' && typeof detail.message === 'string' && detail.message.trim())
+    return detail.message;
   if (typeof detail === 'string' && detail.trim()) return detail;
   if (
     typeof error?.response?.data?.message === 'string' &&

@@ -5,7 +5,8 @@ import {
   Truck, CreditCard, ChefHat, Check, CheckCircle2,
   ChevronRight, ChevronLeft, Loader2, Sparkles, Plus,
   Trash2, Copy, ExternalLink, QrCode, ArrowRight,
-  ShieldCheck, AlertCircle, MessageCircle
+  ShieldCheck, AlertCircle, MessageCircle, Mail,
+  Lock, Eye, EyeOff
 } from 'lucide-react';
 import { vendorService } from '../services/vendorService';
 import { adminService } from '../services/adminService';
@@ -62,6 +63,14 @@ const slugify = (text) =>
     .replace(/[^\w-]+/g, '')
     .replace(/--+/g, '-');
 
+const WEAK_PINS = new Set([
+  '0000', '1111', '2222', '3333', '4444', '5555', '6666', '7777', '8888', '9999',
+  '1234', '4321', '0123', '9876', '2580', '1212',
+]);
+
+const isStrongPassword = (pwd) =>
+  pwd.length >= 8 && /[A-Za-z]/.test(pwd) && /\d/.test(pwd);
+
 const STEPS = [
   { id: 'profile', title: 'Store & WhatsApp', icon: Store },
   { id: 'fulfillment', title: 'Campus Delivery', icon: Truck },
@@ -76,9 +85,13 @@ const OnboardVendorForm = () => {
   // Form State
   const [businessName, setBusinessName] = useState('');
   const [ownerName, setOwnerName] = useState('');
+  const [email, setEmail] = useState('');
   const [slug, setSlug] = useState('');
   const [isSlugManual, setIsSlugManual] = useState(false);
   const [whatsappNumber, setWhatsappNumber] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [pin, setPin] = useState('');
   const [location, setLocation] = useState('');
 
@@ -177,12 +190,21 @@ const OnboardVendorForm = () => {
   };
 
   // Form Validation per Step
+  const isPinWeak = pin.length === 4 && WEAK_PINS.has(pin);
+  const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+
   const canAdvance = () => {
     if (currentStep === 0) {
-      return businessName.trim().length >= 2 &&
+      return (
+        businessName.trim().length >= 2 &&
         ownerName.trim().length >= 2 &&
+        isEmailValid &&
         whatsappNumber.replace(/\D/g, '').length >= 10 &&
-        pin.trim().length === 4;
+        isStrongPassword(password) &&
+        password === confirmPassword &&
+        pin.trim().length === 4 &&
+        !WEAK_PINS.has(pin.trim())
+      );
     }
     if (currentStep === 1) {
       return (offersDelivery || offersPickup) && openingTime && closingTime;
@@ -205,6 +227,8 @@ const OnboardVendorForm = () => {
     const payload = {
       business_name: businessName.trim(),
       owner_name: ownerName.trim(),
+      email: email.trim().toLowerCase(),
+      password,
       slug: slug || slugify(businessName),
       whatsapp_number: cleanPhone,
       pin: pin.trim(),
@@ -351,7 +375,7 @@ const OnboardVendorForm = () => {
                   Manage Live Orders & Menu
                 </h4>
                 <p className="text-xs text-gray-500 mt-1">
-                  Sign in using your WhatsApp number and the 4-digit PIN you just created.
+                  Sign in using your email or WhatsApp number and the password you just created.
                 </p>
               </div>
               <button
@@ -375,7 +399,7 @@ const OnboardVendorForm = () => {
                   Your WhatsApp Menu Link
                 </h4>
                 <p className="text-xs text-gray-500 mt-1 font-mono truncate">
-                  bukka.ai/order/{successData.slug}
+                  bukkaai.com/order/{successData.slug}
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -532,24 +556,45 @@ const OnboardVendorForm = () => {
                 />
                 {slug && (
                   <p className="text-[11px] text-gray-500 font-mono">
-                    Store URL: bukka.ai/order/{slug}
+                    Store URL: bukkaai.com/order/{slug}
                   </p>
                 )}
               </div>
 
-              {/* Owner Full Name */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold uppercase tracking-wider text-gray-300">
-                  Owner / Manager Full Name <span className="text-[#FA6131]">*</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Sade Afolabi"
-                  value={ownerName}
-                  onChange={(e) => setOwnerName(e.target.value)}
-                  className="w-full bg-[#0f1118] border border-white/10 rounded-2xl px-4 py-3 text-sm font-bold text-white focus:outline-none focus:border-[#FA6131] transition-colors"
-                />
+              {/* Owner Full Name & Business Email */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold uppercase tracking-wider text-gray-300">
+                    Owner / Manager Full Name <span className="text-[#FA6131]">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Sade Afolabi"
+                    value={ownerName}
+                    onChange={(e) => setOwnerName(e.target.value)}
+                    className="w-full bg-[#0f1118] border border-white/10 rounded-2xl px-4 py-3 text-sm font-bold text-white focus:outline-none focus:border-[#FA6131] transition-colors"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold uppercase tracking-wider text-gray-300 flex items-center gap-1.5">
+                    <Mail size={13} className="text-[#FA6131]" />
+                    Business Email <span className="text-[#FA6131]">*</span>
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    autoComplete="email"
+                    placeholder="kitchen@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full bg-[#0f1118] border border-white/10 rounded-2xl px-4 py-3 text-sm font-bold text-white focus:outline-none focus:border-[#FA6131] transition-colors"
+                  />
+                  <p className="text-[10px] text-gray-500">
+                    Used for sign-in, password resets, and security alerts.
+                  </p>
+                </div>
               </div>
 
               {/* Campus Location */}
@@ -605,11 +650,11 @@ const OnboardVendorForm = () => {
                   </p>
                 </div>
 
-                {/* 4-Digit Security PIN */}
+                {/* 4-Digit Action Authorization PIN */}
                 <div className="space-y-1.5">
                   <label className="text-xs font-bold uppercase tracking-wider text-gray-300 flex items-center gap-1.5">
                     <KeyRound size={13} className="text-purple-400" />
-                    4-Digit Dashboard PIN <span className="text-[#FA6131]">*</span>
+                    4-Digit Action PIN <span className="text-[#FA6131]">*</span>
                   </label>
                   <input
                     type="password"
@@ -619,11 +664,74 @@ const OnboardVendorForm = () => {
                     placeholder="••••"
                     value={pin}
                     onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
-                    className="w-full bg-[#0f1118] border border-white/10 rounded-2xl px-4 py-3 text-sm font-extrabold text-white tracking-[0.4em] text-center focus:outline-none focus:border-purple-400 transition-colors"
+                    className={`w-full bg-[#0f1118] border rounded-2xl px-4 py-3 text-sm font-extrabold text-white tabular-nums tracking-[0.4em] text-center focus:outline-none transition-colors ${
+                      isPinWeak
+                        ? 'border-red-500/60 focus:border-red-400'
+                        : 'border-white/10 focus:border-purple-400'
+                    }`}
                   />
-                  <p className="text-[10px] text-gray-500">
-                    Used to log in to your vendor dashboard with your phone.
-                  </p>
+                  {isPinWeak ? (
+                    <p className="text-[11px] text-red-400 font-medium">
+                      Avoid easy PINs like 1234 or 0000. Choose a stronger 4-digit PIN.
+                    </p>
+                  ) : (
+                    <p className="text-[10px] text-gray-500">
+                      Authorizes bank updates, WhatsApp number changes, and paid order cancellations.
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* Account Password & Confirm Password */}
+              <div className="bg-[#0f1118] border border-white/10 rounded-2xl p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase tracking-wider text-gray-300 flex items-center gap-1.5">
+                    <Lock size={13} className="text-[#FA6131]" />
+                    Dashboard Sign-In Password <span className="text-[#FA6131]">*</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-gray-400 hover:text-white transition-colors cursor-pointer"
+                  >
+                    {showPassword ? <EyeOff size={13} /> : <Eye size={13} />}
+                    <span>{showPassword ? 'Hide' : 'Show'}</span>
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    required
+                    placeholder="Password (min. 8 chars)"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full bg-[#171B26] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white placeholder:text-gray-500 focus:outline-none focus:border-[#FA6131] transition-colors"
+                  />
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    required
+                    placeholder="Confirm password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    className="w-full bg-[#171B26] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white placeholder:text-gray-500 focus:outline-none focus:border-[#FA6131] transition-colors"
+                  />
+                </div>
+
+                <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px]">
+                  <span className={password.length >= 8 ? 'text-emerald-400' : 'text-gray-500'}>
+                    {password.length >= 8 ? '✓' : '•'} 8+ characters
+                  </span>
+                  <span className={/[A-Za-z]/.test(password) && /\d/.test(password) ? 'text-emerald-400' : 'text-gray-500'}>
+                    {/[A-Za-z]/.test(password) && /\d/.test(password) ? '✓' : '•'} Letter &amp; number
+                  </span>
+                  {confirmPassword.length > 0 && (
+                    <span className={password === confirmPassword ? 'text-emerald-400' : 'text-red-400'}>
+                      {password === confirmPassword ? '✓ Passwords match' : '✕ Passwords do not match'}
+                    </span>
+                  )}
                 </div>
               </div>
             </div>
