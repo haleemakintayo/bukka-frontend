@@ -142,6 +142,28 @@ export const adminService = {
     return response.data;
   },
 
+  /** POST /admin/vendors/{id}/send-password-setup — email 30-min setup/reset link */
+  sendPasswordSetup: async (id, email = undefined) => {
+    const body = email ? { email: email.trim() } : {};
+    const response = await apiClient.post(
+      `/admin/vendors/${id}/send-password-setup`,
+      body
+    );
+    return response.data;
+  },
+
+  /** POST /admin/vendors/{id}/unlock — clear sign-in & PIN lockouts */
+  unlockVendorAuth: async (id) => {
+    const response = await apiClient.post(`/admin/vendors/${id}/unlock`);
+    return response.data;
+  },
+
+  /** POST /admin/vendors/{id}/reset-pin — clear vendor 4-digit action PIN */
+  resetVendorPin: async (id) => {
+    const response = await apiClient.post(`/admin/vendors/${id}/reset-pin`);
+    return response.data;
+  },
+
   /** DELETE /admin/vendors/{id} */
   deleteVendor: async (id) => {
     const response = await apiClient.delete(`/admin/vendors/${id}`);

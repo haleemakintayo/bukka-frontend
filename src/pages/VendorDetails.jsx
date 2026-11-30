@@ -4,7 +4,7 @@ import {
   ArrowLeft, Edit2, Save, Trash2, ExternalLink, Copy, Check,
   QrCode, Phone, CreditCard, Tag, Hash, Calendar, RefreshCw, KeyRound,
   ToggleLeft, ToggleRight, User, Link2, Loader2, AlertTriangle, Utensils,
-  Plus, X, CheckCircle2, XCircle, ShieldCheck
+  Plus, X, CheckCircle2, XCircle, ShieldCheck, Mail, Lock, Unlock, Send
 } from 'lucide-react';
 import { adminService } from '../services/adminService';
 import { getApiErrorMessage } from '../services/api';
@@ -50,10 +50,13 @@ const VendorDetails = () => {
   const [regeneratingPairing, setRegeneratingPairing] = useState(false);
   const [confirmRegeneratePairing, setConfirmRegeneratePairing] = useState(false);
 
-  // Account provisioning
-  const [showRegisterModal, setShowRegisterModal] = useState(false);
-  const [registerData, setRegisterData] = useState({ email: '', password: '' });
-  const [registerLoading, setRegisterLoading] = useState(false);
+  // Vendor Auth & Security controls
+  const [showSendSetupModal, setShowSendSetupModal] = useState(false);
+  const [setupEmail, setSetupEmail] = useState('');
+  const [sendingSetup, setSendingSetup] = useState(false);
+  const [unlockingAuth, setUnlockingAuth] = useState(false);
+  const [confirmResetPin, setConfirmResetPin] = useState(false);
+  const [resettingPin, setResettingPin] = useState(false);
 
   // Menu Overrides state
   const [menuItems, setMenuItems] = useState([]);
@@ -80,6 +83,7 @@ const VendorDetails = () => {
       setEditData({
         business_name:  data.business_name  || '',
         owner_name:     data.owner_name     || '',
+        email:          data.email          || '',
         whatsapp_number: data.whatsapp_number || '',
         bank_details:   data.bank_details   || '',
         bank_code:      data.bank_code      || '',
@@ -125,6 +129,7 @@ const VendorDetails = () => {
       await adminService.updateVendor(vendorId, {
         business_name:   editData.business_name?.trim(),
         owner_name:      editData.owner_name?.trim(),
+        email:           editData.email?.trim() ?? '',
         whatsapp_number: editData.whatsapp_number?.trim(),
         bank_details:    editData.bank_details?.trim(),
         bank_code:       editData.bank_code?.trim()      || undefined,
@@ -168,24 +173,55 @@ const VendorDetails = () => {
     }
   };
 
-  const handleRegisterOwnerAccount = async (e) => {
+  const openSendSetupModal = () => {
+    setSetupEmail(vendor?.email || '');
+    setShowSendSetupModal(true);
+  };
+
+  const handleSendPasswordSetup = async (e) => {
     e.preventDefault();
-    if (!registerData.email || !registerData.password) return;
-    setRegisterLoading(true);
+    const targetEmail = setupEmail.trim();
+    if (!targetEmail) return;
+    setSendingSetup(true);
     try {
-      await adminService.registerAdminUser({
-        email: registerData.email.trim(),
-        password: registerData.password,
-        role: 'vendor_owner',
-        vendor_id: Number(vendorId),
-      });
-      setShowRegisterModal(false);
-      setRegisterData({ email: '', password: '' });
-      showToast('success', `Owner account created for ${registerData.email}! 🛡️`);
+      const res = await adminService.sendPasswordSetup(vendorId, targetEmail);
+      setShowSendSetupModal(false);
+      await fetchVendor();
+      showToast(
+        res?.sent === false ? 'error' : 'success',
+        res?.message || `Password link sent to ${targetEmail}.`
+      );
     } catch (err) {
-      showToast('error', getApiErrorMessage(err, 'Failed to register owner account.'));
+      showToast('error', getApiErrorMessage(err, 'Failed to send password setup link.'));
     } finally {
-      setRegisterLoading(false);
+      setSendingSetup(false);
+    }
+  };
+
+  const handleUnlockAuth = async () => {
+    setUnlockingAuth(true);
+    try {
+      const res = await adminService.unlockVendorAuth(vendorId);
+      await fetchVendor();
+      showToast('success', res?.message || 'Vendor account unlocked.');
+    } catch (err) {
+      showToast('error', getApiErrorMessage(err, 'Failed to unlock vendor account.'));
+    } finally {
+      setUnlockingAuth(false);
+    }
+  };
+
+  const handleResetPin = async () => {
+    setResettingPin(true);
+    try {
+      const res = await adminService.resetVendorPin(vendorId);
+      setConfirmResetPin(false);
+      await fetchVendor();
+      showToast('success', res?.message || 'Vendor 4-digit action PIN cleared.');
+    } catch (err) {
+      showToast('error', getApiErrorMessage(err, 'Failed to clear vendor PIN.'));
+    } finally {
+      setResettingPin(false);
     }
   };
 
@@ -354,7 +390,7 @@ const VendorDetails = () => {
           {/* ── Left Column ── */}
           <div className="md:col-span-2 space-y-5">
             {/* Status badge */}
-            <div className="flex items-center justify-between bg-[#1e2333] border border-white/5 px-5 py-4 rounded-2xl">
+            <div className="flex items-center justify-between flex-wrap gap-3 bg-[#1e2333] border border-white/5 px-5 py-4 rounded-2xl">
               <div className="flex items-center gap-3">
                 <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider ${
                   vendor.is_active
@@ -369,14 +405,127 @@ const VendorDetails = () => {
                 </span>
               </div>
 
-              {/* Provision Owner Credentials Button */}
               <button
-                onClick={() => setShowRegisterModal(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 border border-blue-500/20 text-xs font-bold transition-all"
+                onClick={openSendSetupModal}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FA6131]/10 hover:bg-[#FA6131]/20 text-[#FA6131] border border-[#FA6131]/25 text-xs font-bold transition-all cursor-pointer"
               >
-                <ShieldCheck size={14} /> Provision Owner Acc
+                <Send size={13} />
+                {vendor.has_password ? 'Send Password Reset' : 'Send Password Setup'}
               </button>
             </div>
+
+            {/* Vendor Auth & Security Card */}
+            {(() => {
+              const now = Date.now();
+              const isLoginLocked = vendor.login_locked_until && new Date(vendor.login_locked_until).getTime() > now;
+              const isPinLocked = vendor.pin_locked_until && new Date(vendor.pin_locked_until).getTime() > now;
+              const isLocked = Boolean(isLoginLocked || isPinLocked);
+
+              return (
+                <div className="bg-[#1e2333] border border-white/5 rounded-2xl p-5 space-y-4">
+                  <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-white/5">
+                    <div className="flex items-center gap-2">
+                      <ShieldCheck size={16} className="text-[#2CD6EB]" />
+                      <h3 className="text-xs font-bold uppercase tracking-widest text-white">
+                        Vendor Auth &amp; Security
+                      </h3>
+                    </div>
+                    {isLocked && (
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-500/15 border border-red-500/30 text-red-400 text-[11px] font-bold">
+                        <Lock size={11} />
+                        {isLoginLocked && isPinLocked
+                          ? 'Login & PIN Locked'
+                          : isLoginLocked
+                          ? 'Sign-In Locked'
+                          : 'Action PIN Locked'}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div className="bg-[#0f1118] border border-white/5 rounded-xl p-3 space-y-1">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500">Sign-In Password</p>
+                      <p className={`text-xs font-bold flex items-center gap-1.5 ${vendor.has_password ? 'text-emerald-400' : 'text-amber-400'}`}>
+                        <span className={`w-1.5 h-1.5 rounded-full ${vendor.has_password ? 'bg-emerald-400' : 'bg-amber-400'}`} />
+                        {vendor.has_password ? 'Password Active' : 'PIN-Only Legacy'}
+                      </p>
+                    </div>
+
+                    <div className="bg-[#0f1118] border border-white/5 rounded-xl p-3 space-y-1">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500">4-Digit Action PIN</p>
+                      <p className={`text-xs font-bold flex items-center gap-1.5 ${vendor.has_pin ? 'text-emerald-400' : 'text-gray-400'}`}>
+                        <span className={`w-1.5 h-1.5 rounded-full ${vendor.has_pin ? 'bg-emerald-400' : 'bg-gray-500'}`} />
+                        {vendor.has_pin ? 'PIN Active' : 'Not Set'}
+                      </p>
+                    </div>
+
+                    <div className="bg-[#0f1118] border border-white/5 rounded-xl p-3 space-y-1 min-w-0">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500">Recovery Email</p>
+                      <p className="text-xs font-semibold text-white truncate" title={vendor.email || ''}>
+                        {vendor.email || <span className="text-gray-500 italic">Not set</span>}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={openSendSetupModal}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-white transition-colors cursor-pointer"
+                    >
+                      <Mail size={13} className="text-[#FA6131]" />
+                      {vendor.has_password ? 'Email Password Reset Link' : 'Email Password Setup Link'}
+                    </button>
+
+                    {isLocked && (
+                      <button
+                        type="button"
+                        onClick={handleUnlockAuth}
+                        disabled={unlockingAuth}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-xs font-bold text-emerald-300 transition-colors disabled:opacity-50 cursor-pointer"
+                      >
+                        {unlockingAuth ? <Loader2 size={13} className="animate-spin" /> : <Unlock size={13} />}
+                        Unlock Account
+                      </button>
+                    )}
+
+                    {vendor.has_pin && !confirmResetPin && (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmResetPin(true)}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/5 hover:bg-amber-500/10 border border-white/10 hover:border-amber-500/25 text-xs font-bold text-gray-300 hover:text-amber-300 transition-colors cursor-pointer"
+                      >
+                        <KeyRound size={13} />
+                        Clear Action PIN
+                      </button>
+                    )}
+
+                    {vendor.has_pin && confirmResetPin && (
+                      <div className="flex items-center gap-2 bg-amber-500/10 border border-amber-500/25 px-3 py-1.5 rounded-xl">
+                        <span className="text-[11px] text-amber-200 font-medium">
+                          Clear PIN? Vendor will set a fresh one in Settings.
+                        </span>
+                        <button
+                          type="button"
+                          onClick={handleResetPin}
+                          disabled={resettingPin}
+                          className="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-black text-[11px] font-bold disabled:opacity-50 cursor-pointer"
+                        >
+                          {resettingPin ? 'Clearing...' : 'Confirm'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmResetPin(false)}
+                          className="px-2 py-1 rounded-lg bg-white/5 text-[11px] text-gray-300 hover:text-white cursor-pointer"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })()}
 
             {/* Edit form */}
             {editing ? (
@@ -392,6 +541,7 @@ const VendorDetails = () => {
                 {[
                   { key: 'business_name',  label: 'Business Name' },
                   { key: 'owner_name',     label: 'Owner Name' },
+                  { key: 'email',          label: 'Recovery Email' },
                   { key: 'whatsapp_number',label: 'WhatsApp Number' },
                   { key: 'bank_details',   label: 'Bank Details (Legacy)' },
                   { key: 'bank_code',      label: 'Bank Code (e.g. 058)' },
@@ -445,6 +595,7 @@ const VendorDetails = () => {
             ) : (
               <div className="bg-[#1e2333] border border-white/5 rounded-2xl px-5 py-1">
                 <InfoRow icon={User}       label="Owner"               value={vendor.owner_name} />
+                <InfoRow icon={Mail}       label="Recovery Email"      value={vendor.email} />
                 <InfoRow icon={Phone}      label="WhatsApp"            value={vendor.whatsapp_number} mono />
                 <InfoRow icon={CreditCard} label="Bank Details"        value={vendor.bank_details} />
                 <InfoRow icon={CreditCard} label="Bank Code"           value={vendor.bank_code} mono />
@@ -695,57 +846,70 @@ const VendorDetails = () => {
         </div>
       )}
 
-      {/* Account Provisioning Modal */}
-      {showRegisterModal && (
+      {/* Send Password Setup / Reset Link Modal */}
+      {showSendSetupModal && (
         <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200" onClick={() => setShowRegisterModal(false)} />
+          <div
+            className="absolute inset-0 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200"
+            onClick={() => !sendingSetup && setShowSendSetupModal(false)}
+          />
           <div className="relative w-full max-w-md bg-[#171B26] border border-white/10 rounded-3xl p-6 shadow-2xl z-10 animate-in zoom-in-95 duration-200 space-y-4">
             <div className="flex items-center justify-between border-b border-white/5 pb-3">
-              <div className="flex items-center gap-2 text-[#2CD6EB]">
-                <ShieldCheck size={20} />
-                <h3 className="text-base font-extrabold text-white">Provision Vendor Owner Account</h3>
+              <div className="flex items-center gap-2 text-[#FA6131]">
+                <Mail size={19} />
+                <h3 className="text-base font-extrabold text-white">
+                  {vendor?.has_password ? 'Send Password Reset Link' : 'Send Password Setup Link'}
+                </h3>
               </div>
-              <button onClick={() => setShowRegisterModal(false)} className="text-gray-500 hover:text-white">
+              <button
+                type="button"
+                onClick={() => !sendingSetup && setShowSendSetupModal(false)}
+                className="text-gray-500 hover:text-white cursor-pointer"
+              >
                 <X size={16} />
               </button>
             </div>
-            <form onSubmit={handleRegisterOwnerAccount} className="space-y-3">
+            <p className="text-xs text-gray-400 leading-relaxed">
+              Emails a single-use 30-minute link from <strong className="text-white">hello@bukkaai.com</strong> to{' '}
+              <strong className="text-white">{vendor?.business_name}</strong> so they can set their own password.
+              {!vendor?.email && ' Entering an email below will also save it as their recovery email.'}
+            </p>
+            <form onSubmit={handleSendPasswordSetup} className="space-y-3">
               <div>
-                <label className="block text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-1">Email Address *</label>
+                <label className="block text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-1">
+                  Vendor Email Address *
+                </label>
                 <input
                   type="email"
                   required
-                  value={registerData.email}
-                  onChange={(e) => setRegisterData((p) => ({ ...p, email: e.target.value }))}
-                  placeholder="owner@example.com"
-                  className={FIELD_CLASS}
-                />
-              </div>
-              <div>
-                <label className="block text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-1">Password *</label>
-                <input
-                  type="password"
-                  required
-                  value={registerData.password}
-                  onChange={(e) => setRegisterData((p) => ({ ...p, password: e.target.value }))}
-                  placeholder="VendorPass123!"
+                  value={setupEmail}
+                  onChange={(e) => setSetupEmail(e.target.value)}
+                  placeholder="kitchen@example.com"
                   className={FIELD_CLASS}
                 />
               </div>
               <div className="flex gap-2 pt-2">
                 <button
                   type="button"
-                  onClick={() => setShowRegisterModal(false)}
-                  className="flex-1 py-2.5 rounded-xl bg-white/5 text-xs font-bold text-gray-400 hover:bg-white/10"
+                  onClick={() => setShowSendSetupModal(false)}
+                  disabled={sendingSetup}
+                  className="flex-1 py-2.5 rounded-xl bg-white/5 text-xs font-bold text-gray-400 hover:bg-white/10 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  disabled={registerLoading}
-                  className="flex-1 py-2.5 rounded-xl bg-[#2CD6EB] text-[#0F121C] text-xs font-bold hover:bg-[#20b8cb] transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                  disabled={sendingSetup || !setupEmail.trim()}
+                  className="flex-1 py-2.5 rounded-xl bg-[#FA6131] text-white text-xs font-bold hover:bg-[#e04e1f] transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
                 >
-                  {registerLoading ? <Loader2 size={15} className="animate-spin" /> : 'Create Account'}
+                  {sendingSetup ? (
+                    <Loader2 size={15} className="animate-spin" />
+                  ) : (
+                    <>
+                      <Send size={14} />
+                      <span>Send Link</span>
+                    </>
+                  )}
                 </button>
               </div>
             </form>

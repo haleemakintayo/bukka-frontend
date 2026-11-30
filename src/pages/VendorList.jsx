@@ -4,7 +4,8 @@ import {
   Check, Copy, ExternalLink, Plus, QrCode,
   RefreshCw, Search, Users, CheckCircle, Clock,
   X, Phone, ChevronRight, Eye, Store,
-  ArrowUpRight, Utensils, AlertTriangle, Link2
+  ArrowUpRight, Utensils, AlertTriangle, Link2,
+  ShieldCheck, Lock, Mail
 } from 'lucide-react';
 import { adminService } from '../services/adminService';
 import { getApiErrorMessage } from '../services/api';
@@ -161,6 +162,35 @@ const QuickInspectDrawer = ({ vendor, onClose, onActivate, onQRClick, onNavigate
 
           {/* Detail fields */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <DetailField label="Auth & Security">
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 4 }}>
+                <span style={{
+                  display: 'inline-flex', alignItems: 'center', gap: 5,
+                  padding: '3px 8px', borderRadius: 999, fontSize: 11, fontWeight: 700,
+                  background: vendor.has_password ? 'rgba(52,211,153,0.12)' : 'rgba(251,191,36,0.12)',
+                  color: vendor.has_password ? '#34d399' : '#fbbf24',
+                }}>
+                  <ShieldCheck size={11} />
+                  {vendor.has_password ? 'Password Set' : 'PIN-Only Legacy'}
+                </span>
+                {vendor.is_locked && (
+                  <span style={{
+                    display: 'inline-flex', alignItems: 'center', gap: 4,
+                    padding: '3px 8px', borderRadius: 999, fontSize: 11, fontWeight: 700,
+                    background: 'rgba(239,68,68,0.15)', color: '#f87171',
+                  }}>
+                    <Lock size={11} />
+                    Locked
+                  </span>
+                )}
+              </div>
+              {vendor.email && (
+                <p style={{ fontSize: 11, color: '#9ca3af', margin: '6px 0 0', display: 'flex', alignItems: 'center', gap: 5 }}>
+                  <Mail size={11} />
+                  {vendor.email}
+                </p>
+              )}
+            </DetailField>
             <DetailField label="Owner" value={vendor.owner_name || '—'} />
             {vendor.whatsapp_number && (
               <DetailField label="WhatsApp">
@@ -404,25 +434,51 @@ const VendorRow = ({
 
       {/* Status */}
       <td style={{ padding: '14px 16px' }}>
-        <button
-          type="button"
-          onClick={(e) => { e.stopPropagation(); onActivate(e, vendor); }}
-          disabled={activatingId === vendor.vendor_id}
-          style={{
-            display: 'inline-flex', alignItems: 'center', gap: 6,
-            padding: '4px 10px', borderRadius: 20,
-            fontSize: 11, fontWeight: 700,
-            border: 'none', cursor: 'pointer',
-            background: vendor.is_active ? 'rgba(52,211,153,0.1)' : 'rgba(251,191,36,0.1)',
-            color: vendor.is_active ? '#34d399' : '#fbbf24',
-          }}
-        >
-          <span style={{
-            width: 6, height: 6, borderRadius: '50%',
-            background: vendor.is_active ? '#34d399' : '#fbbf24',
-          }} />
-          {vendor.is_active ? 'Active' : 'Pending'}
-        </button>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 5 }}>
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); onActivate(e, vendor); }}
+            disabled={activatingId === vendor.vendor_id}
+            style={{
+              display: 'inline-flex', alignItems: 'center', gap: 6,
+              padding: '4px 10px', borderRadius: 20,
+              fontSize: 11, fontWeight: 700,
+              border: 'none', cursor: 'pointer',
+              background: vendor.is_active ? 'rgba(52,211,153,0.1)' : 'rgba(251,191,36,0.1)',
+              color: vendor.is_active ? '#34d399' : '#fbbf24',
+            }}
+          >
+            <span style={{
+              width: 6, height: 6, borderRadius: '50%',
+              background: vendor.is_active ? '#34d399' : '#fbbf24',
+            }} />
+            {vendor.is_active ? 'Active' : 'Pending'}
+          </button>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
+            <span style={{
+              display: 'inline-flex', alignItems: 'center', gap: 4,
+              padding: '2px 7px', borderRadius: 999,
+              fontSize: 10, fontWeight: 700,
+              background: vendor.has_password ? 'rgba(44,214,235,0.1)' : 'rgba(251,191,36,0.12)',
+              color: vendor.has_password ? '#2CD6EB' : '#fbbf24',
+            }}>
+              {vendor.has_password ? 'Password Set' : 'PIN-only'}
+            </span>
+            {vendor.is_locked && (
+              <span style={{
+                display: 'inline-flex', alignItems: 'center', gap: 3,
+                padding: '2px 7px', borderRadius: 999,
+                fontSize: 10, fontWeight: 700,
+                background: 'rgba(239,68,68,0.15)',
+                color: '#f87171',
+              }}>
+                <Lock size={9} />
+                Locked
+              </span>
+            )}
+          </div>
+        </div>
       </td>
 
       {/* Actions */}
@@ -512,8 +568,9 @@ const VendorList = () => {
     const total = vendors.length;
     const active = vendors.filter((v) => v.is_active).length;
     const pending = vendors.filter((v) => !v.is_active).length;
+    const needsPassword = vendors.filter((v) => !v.has_password).length;
     const totalMenu = vendors.reduce((acc, v) => acc + (v.menu_count || 0), 0);
-    return { total, active, pending, totalMenu };
+    return { total, active, pending, needsPassword, totalMenu };
   }, [vendors]);
 
   /* ── Handlers ── */
@@ -558,12 +615,16 @@ const VendorList = () => {
   /* ── Filter & Sort ── */
   const filteredAndSortedVendors = useMemo(() => {
     let list = vendors.filter((vendor) => {
+      if (activeTab === 'needs_password' && vendor.has_password) {
+        return false;
+      }
       const q = searchQuery.toLowerCase();
       return (
         (vendor.business_name || '').toLowerCase().includes(q) ||
         (vendor.vendor_id || '').toLowerCase().includes(q) ||
         (vendor.slug || '').toLowerCase().includes(q) ||
         (vendor.owner_name || '').toLowerCase().includes(q) ||
+        (vendor.email || '').toLowerCase().includes(q) ||
         (vendor.whatsapp_number || '').includes(q)
       );
     });
@@ -577,13 +638,14 @@ const VendorList = () => {
     }
 
     return list;
-  }, [vendors, searchQuery, sortBy]);
+  }, [vendors, searchQuery, sortBy, activeTab]);
 
   /* ── Tab config ── */
   const tabs = [
-    { key: 'all',     label: 'All',     count: stats.total },
-    { key: 'active',  label: 'Active',  count: stats.active },
-    { key: 'pending', label: 'Pending', count: stats.pending },
+    { key: 'all',            label: 'All',            count: stats.total },
+    { key: 'active',         label: 'Active',         count: stats.active },
+    { key: 'pending',        label: 'Pending',        count: stats.pending },
+    { key: 'needs_password', label: 'Needs Password', count: stats.needsPassword },
   ];
 
   /* ═══════════════════════════════════════════════════════════════════════
