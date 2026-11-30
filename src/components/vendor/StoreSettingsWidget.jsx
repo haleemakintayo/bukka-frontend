@@ -1,9 +1,12 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
-  Settings, Bell, Clock, Package, Check, Loader2, CheckCircle2, AlertTriangle
+  Settings, Bell, Clock, Package, Check, Loader2, CheckCircle2, AlertTriangle, KeyRound
 } from 'lucide-react';
 import { vendorService } from '../../services/vendorService';
-import { getApiErrorMessage } from '../../services/api';
+import { getApiErrorCode, getApiErrorMessage } from '../../services/api';
+import PinAuthorizeModal from './PinAuthorizeModal';
+
+const normalizeDigits = (v) => String(v || '').replace(/\D/g, '');
 
 const StoreSettingsWidget = ({ onSettingsSaved }) => {
   const [settings, setSettings] = useState(null);
@@ -15,6 +18,7 @@ const StoreSettingsWidget = ({ onSettingsSaved }) => {
   const [saving, setSaving] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [feedback, setFeedback] = useState(null);
+  const [pinModalOpen, setPinModalOpen] = useState(false);
 
   const loadSettings = useCallback(async () => {
     try {
@@ -36,22 +40,27 @@ const StoreSettingsWidget = ({ onSettingsSaved }) => {
     loadSettings();
   }, [loadSettings]);
 
-  const handleSave = async (e) => {
-    if (e) e.preventDefault();
+  const whatsappChanged =
+    normalizeDigits(whatsappNumber) !== normalizeDigits(settings?.whatsapp_number);
+
+  const buildPayload = () => ({
+    whatsapp_number: whatsappNumber.trim(),
+    opening_time: openingTime.trim(),
+    closing_time: closingTime.trim(),
+    container_cost: Math.max(0, Number(containerCost) || 0),
+  });
+
+  const executeSave = async (pin = null) => {
     setSaving(true);
     setFeedback(null);
     try {
-      const updated = await vendorService.updateStoreSettings({
-        whatsapp_number: whatsappNumber.trim(),
-        opening_time: openingTime.trim(),
-        closing_time: closingTime.trim(),
-        container_cost: Math.max(0, Number(containerCost) || 0),
-      });
+      const updated = await vendorService.updateStoreSettings(buildPayload(), pin);
       setSettings(updated);
       setWhatsappNumber(updated.whatsapp_number || '');
       setOpeningTime(updated.opening_time || openingTime);
       setClosingTime(updated.closing_time || closingTime);
       setContainerCost(Number(updated.container_cost || 0));
+      setPinModalOpen(false);
       setFeedback({
         type: 'success',
         msg: 'Store settings saved! Operating hours, WhatsApp alerts & Takeaway Pack fee updated.',
@@ -59,6 +68,14 @@ const StoreSettingsWidget = ({ onSettingsSaved }) => {
       if (onSettingsSaved) onSettingsSaved(updated);
       setTimeout(() => setFeedback(null), 4000);
     } catch (err) {
+      if (pin) {
+        // Let PinAuthorizeModal display PIN errors inline
+        throw err;
+      }
+      if (getApiErrorCode(err) === 'PIN_REQUIRED') {
+        setPinModalOpen(true);
+        return;
+      }
       setFeedback({
         type: 'error',
         msg: getApiErrorMessage(err, 'Failed to update store settings.'),
@@ -66,6 +83,16 @@ const StoreSettingsWidget = ({ onSettingsSaved }) => {
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleSave = async (e) => {
+    if (e) e.preventDefault();
+    if (whatsappChanged) {
+      setFeedback(null);
+      setPinModalOpen(true);
+      return;
+    }
+    await executeSave(null);
   };
 
   if (loading) {
@@ -134,7 +161,7 @@ const StoreSettingsWidget = ({ onSettingsSaved }) => {
                 Notification Phone Number
               </label>
               <p className="text-[11px] text-gray-500">
-                WhatsApp number that receives instant paid order alerts & Login OTPs.
+                WhatsApp number that receives instant paid order alerts. Changing this requires your 4-digit action PIN.
               </p>
               <input
                 type="tel"
@@ -223,14 +250,29 @@ const StoreSettingsWidget = ({ onSettingsSaved }) => {
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2.5 rounded-xl bg-[#FA6131] hover:bg-[#e55225] text-white text-xs font-extrabold shadow-lg shadow-[#FA6131]/20 transition-all flex items-center gap-2 disabled:opacity-50"
+              className="px-5 py-2.5 rounded-xl bg-[#FA6131] hover:bg-[#e55225] text-white text-xs font-extrabold shadow-lg shadow-[#FA6131]/20 transition-all flex items-center gap-2 disabled:opacity-50 cursor-pointer"
             >
-              {saving ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
-              Save Store Settings
+              {saving ? (
+                <Loader2 size={14} className="animate-spin" />
+              ) : whatsappChanged ? (
+                <KeyRound size={14} />
+              ) : (
+                <Check size={14} />
+              )}
+              {whatsappChanged ? 'Save Settings (PIN Required)' : 'Save Store Settings'}
             </button>
           </div>
         </form>
       )}
+
+      <PinAuthorizeModal
+        isOpen={pinModalOpen}
+        onClose={() => setPinModalOpen(false)}
+        title="Authorize WhatsApp Number Change"
+        description="Enter your 4-digit action PIN to update your kitchen WhatsApp alert number."
+        confirmLabel="Confirm & Save"
+        onAuthorize={(pin) => executeSave(pin)}
+      />
     </div>
   );
 };

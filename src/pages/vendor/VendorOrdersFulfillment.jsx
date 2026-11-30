@@ -6,7 +6,7 @@ import {
   FileText, Copy, Check, ShieldCheck
 } from 'lucide-react';
 import { vendorService } from '../../services/vendorService';
-import { getApiErrorMessage } from '../../services/api';
+import { getApiErrorCode, getApiErrorMessage } from '../../services/api';
 import { playNewOrderChime, playActionSuccessChime } from '../../utils/audioAlert';
 
 import OrderCard from '../../components/vendor/OrderCard';
@@ -15,6 +15,7 @@ import DispatchOrderModal from '../../components/vendor/DispatchOrderModal';
 import RejectOrderModal from '../../components/vendor/RejectOrderModal';
 import OrderDetailDrawer from '../../components/vendor/OrderDetailDrawer';
 import BatchActionBar from '../../components/vendor/BatchActionBar';
+import PinAuthorizeModal from '../../components/vendor/PinAuthorizeModal';
 
 const VendorOrdersFulfillment = () => {
   const [viewMode, setViewMode] = useState('board'); // 'board' (Kanban) | 'list' | 'archive'
@@ -59,6 +60,7 @@ const VendorOrdersFulfillment = () => {
   const [acceptingOrder, setAcceptingOrder] = useState(null);
   const [dispatchingOrder, setDispatchingOrder] = useState(null);
   const [rejectingOrder, setRejectingOrder] = useState(null);
+  const [pendingRejectPin, setPendingRejectPin] = useState(null);
   const [detailOrderId, setDetailOrderId] = useState(null);
   const [actionLoadingId, setActionLoadingId] = useState(null);
   const [isBatchExecuting, setIsBatchExecuting] = useState(false);
@@ -199,18 +201,36 @@ const VendorOrdersFulfillment = () => {
     }
   };
 
-  const handleConfirmReject = async (orderId, data) => {
+  const executeReject = async (orderId, data, pin = null) => {
     setActionLoadingId(orderId);
     try {
-      await vendorService.rejectOrder(orderId, data);
+      await vendorService.rejectOrder(orderId, data, pin);
+      setPendingRejectPin(null);
       setRejectingOrder(null);
       showToast('info', `Order #${String(orderId).toUpperCase()} declined. Stock restored.`);
       await fetchAllData(true);
     } catch (err) {
+      if (pin) {
+        // Surface PIN error inline inside PinAuthorizeModal
+        throw err;
+      }
+      if (getApiErrorCode(err) === 'PIN_REQUIRED') {
+        setPendingRejectPin({ orderId, data });
+        return;
+      }
       showToast('error', getApiErrorMessage(err, 'Failed to decline order.'));
     } finally {
       setActionLoadingId(null);
     }
+  };
+
+  const handleConfirmReject = async (orderId, data) => {
+    const isPaidOrder = (rejectingOrder?.payment_status || '').toUpperCase() === 'PAID';
+    if (isPaidOrder) {
+      setPendingRejectPin({ orderId, data });
+      return;
+    }
+    await executeReject(orderId, data, null);
   };
 
   const handleBatchAction = async (action) => {
@@ -1097,6 +1117,17 @@ const VendorOrdersFulfillment = () => {
         onClose={() => setRejectingOrder(null)}
         onConfirm={handleConfirmReject}
         isSubmitting={actionLoadingId === (rejectingOrder?.order_id || rejectingOrder?.id)}
+      />
+
+      <PinAuthorizeModal
+        isOpen={Boolean(pendingRejectPin)}
+        onClose={() => setPendingRejectPin(null)}
+        title="Authorize Paid Order Decline"
+        description={`Order #${String(pendingRejectPin?.orderId || '').toUpperCase()} is already paid. Enter your 4-digit action PIN to decline it and restore stock.`}
+        confirmLabel="Decline Paid Order"
+        onAuthorize={(pin) =>
+          executeReject(pendingRejectPin.orderId, pendingRejectPin.data, pin)
+        }
       />
 
       <OrderDetailDrawer

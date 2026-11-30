@@ -16,6 +16,7 @@ const RejectOrderModal = ({ order, isOpen, onClose, onConfirm, isSubmitting }) =
   if (!isOpen || !order) return null;
 
   const orderId = order.order_id || order.id;
+  const isPaidOrder = (order.payment_status || '').toUpperCase() === 'PAID';
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -131,7 +132,7 @@ const RejectOrderModal = ({ order, isOpen, onClose, onConfirm, isSubmitting }) =
               ) : (
                 <>
                   <Ban size={16} />
-                  Confirm Decline
+                  {isPaidOrder ? 'Continue to PIN' : 'Confirm Decline'}
                 </>
               )}
             </button>
