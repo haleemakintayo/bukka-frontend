@@ -4,11 +4,13 @@ import {
   ArrowLeft, Edit2, Save, Trash2, ExternalLink, Copy, Check,
   QrCode, Phone, CreditCard, Tag, Hash, Calendar, RefreshCw, KeyRound,
   ToggleLeft, ToggleRight, User, Link2, Loader2, AlertTriangle, Utensils,
-  Plus, X, CheckCircle2, XCircle, ShieldCheck, Mail, Lock, Unlock, Send
+  Plus, X, CheckCircle2, XCircle, ShieldCheck, Mail, Lock, Unlock, Send,
+  Building2
 } from 'lucide-react';
 import { adminService } from '../services/adminService';
 import { getApiErrorMessage } from '../services/api';
 import VendorQRCard from '../components/VendorQRCard';
+import BankAccountSelector from '../components/vendor/BankAccountSelector';
 
 const FIELD_CLASS =
   'w-full bg-[#0f1118] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-[#2CD6EB] focus:ring-1 focus:ring-[#2CD6EB]/50 transition-all duration-200';
@@ -57,6 +59,19 @@ const VendorDetails = () => {
   const [unlockingAuth, setUnlockingAuth] = useState(false);
   const [confirmResetPin, setConfirmResetPin] = useState(false);
   const [resettingPin, setResettingPin] = useState(false);
+
+  // Separate Bachs Banking & Payout Account controls
+  const [editingBank, setEditingBank] = useState(false);
+  const [bankForm, setBankForm] = useState({
+    bankCode: '',
+    accountNumber: '',
+    accountName: '',
+    verified: false,
+  });
+  const [savingBank, setSavingBank] = useState(false);
+  const [bankSaveError, setBankSaveError] = useState(null);
+  const [confirmClearBank, setConfirmClearBank] = useState(false);
+  const [clearingBank, setClearingBank] = useState(false);
 
   // Menu Overrides state
   const [menuItems, setMenuItems] = useState([]);
@@ -149,20 +164,57 @@ const VendorDetails = () => {
         owner_name:      editData.owner_name?.trim(),
         email:           editData.email?.trim() ?? '',
         whatsapp_number: editData.whatsapp_number?.trim(),
-        bank_details:    editData.bank_details?.trim(),
-        bank_code:       editData.bank_code?.trim()      || undefined,
-        account_number:  editData.account_number?.trim() || undefined,
-        account_name:    editData.account_name?.trim()   || undefined,
         commission_rate_bps: commissionBps,
         is_active:       editData.is_active,
       });
       await fetchVendor();
       setEditing(false);
-      showToast('success', 'Vendor details updated! ✨');
+      showToast('success', 'Vendor profile updated!');
     } catch (err) {
       setSaveError(getApiErrorMessage(err, 'Failed to save changes.'));
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleSaveBank = async (e) => {
+    e.preventDefault();
+    if (!bankForm.verified || !bankForm.bankCode || bankForm.accountNumber.length !== 10) return;
+    setSavingBank(true);
+    setBankSaveError(null);
+    try {
+      await adminService.updateVendor(vendorId, {
+        bank_code: bankForm.bankCode,
+        account_number: bankForm.accountNumber,
+        account_name: bankForm.accountName,
+      });
+      await fetchVendor();
+      setEditingBank(false);
+      setBankForm({ bankCode: '', accountNumber: '', accountName: '', verified: false });
+      showToast('success', 'Verified Bachs payout bank account saved!');
+    } catch (err) {
+      setBankSaveError(getApiErrorMessage(err, 'Failed to save verified bank account.'));
+    } finally {
+      setSavingBank(false);
+    }
+  };
+
+  const handleClearBank = async () => {
+    setClearingBank(true);
+    setBankSaveError(null);
+    try {
+      await adminService.updateVendor(vendorId, {
+        bank_code: '',
+        account_number: '',
+      });
+      await fetchVendor();
+      setConfirmClearBank(false);
+      setEditingBank(false);
+      showToast('success', 'Bank account cleared. Vendor is now in Payout Pending state.');
+    } catch (err) {
+      setBankSaveError(getApiErrorMessage(err, 'Failed to clear bank account.'));
+    } finally {
+      setClearingBank(false);
     }
   };
 
@@ -546,10 +598,10 @@ const VendorDetails = () => {
               );
             })()}
 
-            {/* Edit form */}
+            {/* Edit form (Profile & Commission only — bank is managed in its own Bachs card below) */}
             {editing ? (
               <div className="space-y-4 bg-[#1e2333] border border-white/5 rounded-2xl p-5">
-                <h3 className="text-xs font-bold uppercase tracking-widest text-[#2CD6EB] mb-1">Edit Vendor Info</h3>
+                <h3 className="text-xs font-bold uppercase tracking-widest text-[#2CD6EB] mb-1">Edit Vendor Profile</h3>
 
                 {saveError && (
                   <div className="text-sm text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3">
@@ -562,16 +614,12 @@ const VendorDetails = () => {
                   { key: 'owner_name',     label: 'Owner Name' },
                   { key: 'email',          label: 'Recovery Email' },
                   { key: 'whatsapp_number',label: 'WhatsApp Number' },
-                  { key: 'bank_details',   label: 'Bank Details (Legacy)' },
-                  { key: 'bank_code',      label: 'Bank Code (e.g. 058)' },
-                  { key: 'account_number', label: 'Account Number' },
-                  { key: 'account_name',   label: 'Account Name' },
                   { key: 'commission_rate_percent', label: 'Commission Rate % (blank = 5% default, 0–50)' },
                 ].map(({ key, label }) => (
                   <div key={key}>
                     <label className="block text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-1.5">{label}</label>
                     <input
-                      type="text"
+                      type={key === 'email' ? 'email' : 'text'}
                       value={editData[key] ?? ''}
                       onChange={(e) => setEditData((p) => ({ ...p, [key]: e.target.value }))}
                       className={FIELD_CLASS}
@@ -598,15 +646,15 @@ const VendorDetails = () => {
                   <button
                     onClick={handleSave}
                     disabled={saving}
-                    className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-[#FA6131] hover:bg-[#e04e1f] py-2.5 text-sm font-bold text-white transition-all disabled:opacity-50"
+                    className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-[#FA6131] hover:bg-[#e04e1f] py-2.5 text-sm font-bold text-white transition-all disabled:opacity-50 cursor-pointer"
                   >
                     {saving ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
-                    {saving ? 'Saving...' : 'Save Changes'}
+                    {saving ? 'Saving...' : 'Save Profile'}
                   </button>
                   <button
                     onClick={() => { setEditing(false); setSaveError(null); }}
                     disabled={saving}
-                    className="px-5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-semibold text-gray-300 hover:text-white transition-all"
+                    className="px-5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-semibold text-gray-300 hover:text-white transition-all cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -617,11 +665,6 @@ const VendorDetails = () => {
                 <InfoRow icon={User}       label="Owner"               value={vendor.owner_name} />
                 <InfoRow icon={Mail}       label="Recovery Email"      value={vendor.email} />
                 <InfoRow icon={Phone}      label="WhatsApp"            value={vendor.whatsapp_number} mono />
-                <InfoRow icon={CreditCard} label="Bank Details"        value={vendor.bank_details} />
-                <InfoRow icon={CreditCard} label="Bank Code"           value={vendor.bank_code} mono />
-                <InfoRow icon={Hash}       label="Account Number"      value={vendor.account_number} mono />
-                <InfoRow icon={User}       label="Account Name"        value={vendor.account_name} />
-                <InfoRow icon={Tag}        label="Settlement Destination" value={vendor.bachs_destination_id || vendor.subaccount_code} mono />
                 <InfoRow
                   icon={Tag}
                   label="Platform Commission"
@@ -634,10 +677,150 @@ const VendorDetails = () => {
                 <InfoRow icon={Tag}        label="Slug"                value={vendor.slug} mono />
                 <InfoRow icon={Hash}       label="Vendor ID"           value={vendor.vendor_id} mono />
                 <InfoRow icon={Hash}       label="Internal ID"         value={String(vendor.id ?? '—')} mono />
-                <InfoRow icon={Phone}      label="Telegram Chat ID"    value={vendor.telegram_chat_id} mono />
                 <InfoRow icon={Calendar}   label="Onboarded"           value={fmtDate(vendor.created_at)} />
               </div>
             )}
+
+            {/* Dedicated Bachs Banking & Payout Account Card */}
+            <div className="bg-[#1e2333] border border-white/5 rounded-2xl p-5 space-y-4">
+              <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-white/5">
+                <div className="flex items-center gap-2">
+                  <Building2 size={16} className="text-emerald-400" />
+                  <h3 className="text-xs font-bold uppercase tracking-widest text-white">
+                    Banking &amp; Bachs Payout Account
+                  </h3>
+                </div>
+                <div className="flex items-center gap-2">
+                  {vendor.payout_ready ? (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-bold">
+                      <CheckCircle2 size={11} />
+                      Payout Ready
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-bold">
+                      <AlertTriangle size={11} />
+                      Payout Pending
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingBank((prev) => !prev);
+                      setBankSaveError(null);
+                      setConfirmClearBank(false);
+                    }}
+                    className="px-3 py-1 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-gray-200 transition-colors cursor-pointer"
+                  >
+                    {editingBank ? 'Close' : vendor.payout_ready ? 'Change Bank' : 'Verify & Add Bank'}
+                  </button>
+                </div>
+              </div>
+
+              {bankSaveError && (
+                <div className="text-xs text-red-300 bg-red-500/10 border border-red-500/25 rounded-xl px-4 py-3">
+                  {bankSaveError}
+                </div>
+              )}
+
+              {!editingBank ? (
+                <div className="space-y-3">
+                  {vendor.account_number || vendor.bank_code || vendor.bachs_destination_id ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                      <div className="bg-[#0f1118] border border-white/5 rounded-xl p-3 space-y-1">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500">Account Holder</p>
+                        <p className="text-sm font-bold text-white">{vendor.account_name || '—'}</p>
+                        <p className="text-[11px] font-mono text-gray-400">
+                          {vendor.account_number || '—'} · Bank Code: {vendor.bank_code || '—'}
+                        </p>
+                      </div>
+                      <div className="bg-[#0f1118] border border-white/5 rounded-xl p-3 space-y-1 min-w-0">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500">Bachs Payout Destination</p>
+                        <p className="text-xs font-mono font-bold text-[#2CD6EB] truncate">
+                          {vendor.bachs_destination_id || 'Not provisioned yet'}
+                        </p>
+                        {!vendor.payout_ready && (
+                          <p className="text-[11px] text-amber-300/90">
+                            Unverified legacy account — click Verify &amp; Add Bank or Clear.
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="text-xs text-gray-400">
+                      No payout bank account on file. Add a verified Nigerian bank account to activate online checkout and payouts.
+                    </p>
+                  )}
+
+                  {(vendor.account_number || vendor.bank_code || vendor.bachs_destination_id) && (
+                    <div className="flex items-center gap-2 pt-1">
+                      {!confirmClearBank ? (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmClearBank(true)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-red-500/10 border border-white/10 hover:border-red-500/25 text-xs font-semibold text-gray-400 hover:text-red-300 transition-colors cursor-pointer"
+                        >
+                          <Trash2 size={12} />
+                          Clear Bank Account
+                        </button>
+                      ) : (
+                        <div className="flex items-center gap-2 flex-wrap bg-red-500/10 border border-red-500/25 px-3 py-1.5 rounded-xl">
+                          <span className="text-[11px] text-red-200 font-medium">
+                            Clear bank data &amp; set Payout Pending?
+                          </span>
+                          <button
+                            type="button"
+                            onClick={handleClearBank}
+                            disabled={clearingBank}
+                            className="px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold disabled:opacity-50 cursor-pointer"
+                          >
+                            {clearingBank ? 'Clearing...' : 'Confirm Clear'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmClearBank(false)}
+                            className="px-2 py-1 rounded-lg bg-white/5 text-[11px] text-gray-300 hover:text-white cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <form onSubmit={handleSaveBank} className="space-y-4">
+                  <BankAccountSelector
+                    bankCode={bankForm.bankCode}
+                    accountNumber={bankForm.accountNumber}
+                    accountName={bankForm.accountName}
+                    verified={bankForm.verified}
+                    onChange={setBankForm}
+                    disabled={savingBank}
+                  />
+                  <div className="flex justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingBank(false);
+                        setBankSaveError(null);
+                      }}
+                      disabled={savingBank}
+                      className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-gray-300 cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={savingBank || !bankForm.verified}
+                      className="px-4 py-2 rounded-xl bg-[#FA6131] hover:bg-[#e55225] text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+                    >
+                      {savingBank ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
+                      <span>{savingBank ? 'Saving...' : 'Save Verified Bank'}</span>
+                    </button>
+                  </div>
+                </form>
+              )}
+            </div>
           </div>
 
           {/* ── Right Column ── */}
