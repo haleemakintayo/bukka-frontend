@@ -107,6 +107,10 @@ const VendorEarnings = () => {
   const withdrawableGross = settlement?.withdrawable_gross_amount ?? 0;
   const withdrawableFee = settlement?.withdrawable_fee_amount ?? 0;
   const withdrawableNet = settlement?.withdrawable_net_amount ?? 0;
+  const instantTransferFee = settlement?.instant_transfer_fee_naira ?? 50;
+  const instantWithdrawableNet =
+    settlement?.instant_withdrawable_net_amount ??
+    Math.max(0, withdrawableNet - (withdrawableGross > 0 ? instantTransferFee : 0));
   const withdrawableCount = settlement?.withdrawable_orders_count ?? 0;
   const inProgressAmount = settlement?.in_progress_amount ?? 0;
   const inProgressCount = settlement?.in_progress_orders_count ?? 0;
@@ -114,7 +118,7 @@ const VendorEarnings = () => {
   const transactions = settlement?.transactions || [];
   const payoutHistory = settlement?.payout_history || [];
 
-  const canWithdrawNow = payoutReady && withdrawableNet >= minWithdrawal;
+  const canWithdrawNow = payoutReady && instantWithdrawableNet >= minWithdrawal;
 
   return (
     <div className="p-4 md:p-8 space-y-6 max-w-4xl mx-auto pb-24 relative">
@@ -230,7 +234,7 @@ const VendorEarnings = () => {
 
                 <p className="text-xs text-white/90">
                   Gross <strong>{formatMoney(withdrawableGross)}</strong> − {commissionPct}% Platform Fee (
-                  <strong>{formatMoney(withdrawableFee)}</strong>) = <strong>{formatMoney(withdrawableNet)}</strong> net
+                  <strong>{formatMoney(withdrawableFee)}</strong>) = <strong>{formatMoney(withdrawableNet)}</strong> (Free 6 PM Daily Sweep)
                 </p>
 
                 {settlement?.bank_account_summary && (
@@ -254,12 +258,12 @@ const VendorEarnings = () => {
                   <KeyRound size={16} className="text-[#FA6131]" />
                   <span>Withdraw Now</span>
                 </button>
-                <span className="text-[11px] text-white/80 text-center sm:text-right">
+                <span className="text-[11px] text-white/85 text-center sm:text-right">
                   {!payoutReady
                     ? 'Verify bank account first'
-                    : withdrawableNet < minWithdrawal
-                    ? `Min. ${formatMoney(minWithdrawal)} delivered net to withdraw`
-                    : 'Instant transfer · 4-digit PIN required'}
+                    : instantWithdrawableNet < minWithdrawal
+                    ? `Min. ${formatMoney(minWithdrawal)} net after ${formatMoney(instantTransferFee)} transfer fee`
+                    : `You receive ${formatMoney(instantWithdrawableNet)} (${formatMoney(instantTransferFee)} transfer fee) · PIN required`}
                 </span>
               </div>
             </div>
@@ -555,8 +559,8 @@ const VendorEarnings = () => {
         isOpen={withdrawModalOpen}
         onClose={() => setWithdrawModalOpen(false)}
         title="Authorize Instant Withdrawal"
-        description={`Confirm transferring ${formatMoney(withdrawableNet)} net (${formatMoney(withdrawableGross)} gross − ${formatMoney(withdrawableFee)} fee) to your verified bank account.`}
-        confirmLabel={`Withdraw ${formatMoney(withdrawableNet)}`}
+        description={`Confirm transferring ${formatMoney(instantWithdrawableNet)} to your bank (${formatMoney(withdrawableGross)} gross − ${formatMoney(withdrawableFee)} commission − ${formatMoney(instantTransferFee)} instant transfer fee). Wait for the 6 PM WAT sweep for ₦0 transfer fee.`}
+        confirmLabel={`Withdraw ${formatMoney(instantWithdrawableNet)}`}
         onAuthorize={handleAuthorizeWithdrawal}
       />
     </div>

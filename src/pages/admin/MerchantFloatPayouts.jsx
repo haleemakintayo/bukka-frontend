@@ -216,6 +216,10 @@ const MerchantFloatPayouts = () => {
             <div className="space-y-3">
               {vendors.map((vendor) => {
                 const isPayoutReady = Boolean(vendor.payout_ready || vendor.bachs_destination_id);
+                const netDue = Number(vendor.withdrawable_net_amount || 0);
+                const ordersDue = Number(vendor.withdrawable_orders_count || 0);
+                const floatBal = Number(balanceData?.ngn_balance_naira || 0);
+                const exceedsFloat = netDue > 0 && netDue + 50 > floatBal;
                 return (
                 <div
                   key={vendor.id || vendor.vendor_id}
@@ -253,11 +257,20 @@ const MerchantFloatPayouts = () => {
                       </p>
 
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-500 mt-2 font-mono">
+                        <span>
+                          Bachs Due:{' '}
+                          <strong className={netDue > 0 ? 'text-emerald-400' : 'text-gray-400'}>
+                            {formatMoney(netDue)}
+                          </strong>{' '}
+                          ({ordersDue} delivered {ordersDue === 1 ? 'order' : 'orders'})
+                        </span>
+                        {exceedsFloat && (
+                          <span className="text-red-400 font-sans font-semibold">
+                            Exceeds Bachs NGN float (+₦50 fee)
+                          </span>
+                        )}
                         {vendor.account_number && (
                           <span>Acct: <strong className="text-gray-300">{vendor.account_number}</strong> ({vendor.bank_code || 'Bank'})</span>
-                        )}
-                        {(vendor.bachs_destination_id || vendor.subaccount_code) && (
-                          <span>Destination: <strong className="text-gray-300">{vendor.bachs_destination_id || vendor.subaccount_code}</strong></span>
                         )}
                       </div>
                     </div>
@@ -266,11 +279,17 @@ const MerchantFloatPayouts = () => {
                   <div className="flex flex-row md:flex-col items-center md:items-end justify-between gap-3 shrink-0 pt-3 md:pt-0 border-t md:border-t-0 border-white/5">
                     <button
                       onClick={() => setSelectedVendorForPayout(vendor)}
-                      disabled={!isPayoutReady}
-                      title={!isPayoutReady ? 'Vendor has not verified a payout bank account yet' : 'Trigger manual payout'}
+                      disabled={!isPayoutReady || netDue <= 0}
+                      title={
+                        !isPayoutReady
+                          ? 'Vendor has not verified a payout bank account yet'
+                          : netDue <= 0
+                          ? 'No unpaid Bachs delivered orders due'
+                          : `Trigger ${formatMoney(netDue)} payout`
+                      }
                       className="w-full md:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 px-4 py-2.5 text-xs font-extrabold text-white transition-all shadow-lg shadow-emerald-500/20 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                     >
-                      <Send size={14} /> Trigger Manual Payout
+                      <Send size={14} /> {netDue > 0 ? `Pay ${formatMoney(netDue)}` : 'Nothing Due'}
                     </button>
                   </div>
                 </div>
@@ -304,7 +323,9 @@ const MerchantFloatPayouts = () => {
                 Cancel
               </button>
               <button
-                onClick={() => handleTriggerPayout(selectedVendorForPayout.id)}
+                onClick={() =>
+                  handleTriggerPayout(selectedVendorForPayout.vendor_id || selectedVendorForPayout.id)
+                }
                 disabled={payoutLoading}
                 className="flex-1 py-3 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-xs font-bold transition-all shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2 disabled:opacity-50"
               >
