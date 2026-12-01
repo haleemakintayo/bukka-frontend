@@ -11,29 +11,7 @@ import {
 import { vendorService } from '../services/vendorService';
 import { adminService } from '../services/adminService';
 import { getApiErrorMessage, resolveAssetUrl } from '../services/api';
-
-/* ── Nigerian Banks Catalog ─────────────────────────────────────────── */
-const NIGERIAN_BANKS = [
-  { name: 'Opay', code: '090267' },
-  { name: 'Palmpay', code: '090275' },
-  { name: 'Moniepoint', code: '090405' },
-  { name: 'Kuda Bank', code: '50211' },
-  { name: 'Guaranty Trust Bank (GTBank)', code: '058' },
-  { name: 'Access Bank', code: '044' },
-  { name: 'United Bank for Africa (UBA)', code: '033' },
-  { name: 'Zenith Bank', code: '057' },
-  { name: 'First Bank of Nigeria', code: '011' },
-  { name: 'Wema Bank / ALAT', code: '035' },
-  { name: 'Fidelity Bank', code: '070' },
-  { name: 'First City Monument Bank (FCMB)', code: '214' },
-  { name: 'Stanbic IBTC Bank', code: '221' },
-  { name: 'Union Bank of Nigeria', code: '032' },
-  { name: 'Sterling Bank', code: '232' },
-  { name: 'Polaris Bank', code: '076' },
-  { name: 'Providus Bank', code: '101' },
-  { name: 'Ecobank Nigeria', code: '050' },
-  { name: 'Keystone Bank', code: '082' },
-];
+import BankAccountSelector from '../components/vendor/BankAccountSelector';
 
 /* ── Campus Presets ──────────────────────────────────────────────────── */
 const CAMPUS_PRESETS = [
@@ -104,12 +82,11 @@ const OnboardVendorForm = () => {
   const [closingTime, setClosingTime] = useState('22:00');
 
   // Banking State
+  const [skipBankSetup, setSkipBankSetup] = useState(false);
   const [bankCode, setBankCode] = useState('');
   const [accountNumber, setAccountNumber] = useState('');
   const [accountName, setAccountName] = useState('');
-  const [resolvingBank, setResolvingBank] = useState(false);
   const [bankResolved, setBankResolved] = useState(false);
-  const [bankResolveError, setBankResolveError] = useState(null);
 
   // Menu State
   const [menuItems, setMenuItems] = useState([
@@ -130,43 +107,13 @@ const OnboardVendorForm = () => {
     }
   }, [businessName, isSlugManual]);
 
-  // Real-time Bank Resolution
-  const handleResolveBank = useCallback(async (num, code) => {
-    if (num.length === 10 && code) {
-      setResolvingBank(true);
-      setBankResolveError(null);
-      try {
-        const res = await vendorService.resolveBank(num, code);
-        if (res?.account_name) {
-          setAccountName(res.account_name);
-          setBankResolved(true);
-        }
-      } catch (err) {
-        setBankResolved(false);
-        setBankResolveError('Could not auto-verify account name. You can enter it manually below.');
-      } finally {
-        setResolvingBank(false);
-      }
-    } else {
-      setBankResolved(false);
-    }
+  // Bank Selector Change Handler
+  const handleBankSelectionChange = useCallback((next) => {
+    setBankCode(next.bankCode || '');
+    setAccountNumber(next.accountNumber || '');
+    setAccountName(next.accountName || '');
+    setBankResolved(Boolean(next.verified));
   }, []);
-
-  const handleAccountNumberChange = (e) => {
-    const val = e.target.value.replace(/\D/g, '').slice(0, 10);
-    setAccountNumber(val);
-    if (val.length === 10 && bankCode) {
-      handleResolveBank(val, bankCode);
-    }
-  };
-
-  const handleBankCodeChange = (e) => {
-    const val = e.target.value;
-    setBankCode(val);
-    if (accountNumber.length === 10 && val) {
-      handleResolveBank(accountNumber, val);
-    }
-  };
 
   // Add / Remove Starter Menu Items
   const handleAddPresetItem = (preset) => {
@@ -210,7 +157,10 @@ const OnboardVendorForm = () => {
       return (offersDelivery || offersPickup) && openingTime && closingTime;
     }
     if (currentStep === 2) {
-      return bankCode && accountNumber.length === 10 && accountName.trim().length >= 2;
+      return (
+        skipBankSetup ||
+        Boolean(bankCode && accountNumber.length === 10 && bankResolved && accountName.trim().length >= 2)
+      );
     }
     return true;
   };
@@ -238,9 +188,9 @@ const OnboardVendorForm = () => {
       offers_delivery: Boolean(offersDelivery),
       offers_pickup: Boolean(offersPickup),
       delivery_fee: offersDelivery ? Number(deliveryFee) || 0 : 0,
-      bank_code: bankCode,
-      account_number: accountNumber,
-      account_name: accountName.trim(),
+      bank_code: !skipBankSetup && bankCode ? bankCode : undefined,
+      account_number: !skipBankSetup && accountNumber ? accountNumber : undefined,
+      account_name: !skipBankSetup && accountName.trim() ? accountName.trim() : undefined,
       menu_items: menuItems
         .filter((item) => item.name && item.price !== '')
         .map((item) => ({
@@ -361,6 +311,20 @@ const OnboardVendorForm = () => {
               </button>
             </div>
           </div>
+
+          {/* Payout Pending Notice if bank was skipped */}
+          {successData.payout_ready === false && (
+            <div className="bg-amber-500/10 border border-amber-500/25 rounded-2xl p-4 flex items-start gap-3 text-xs text-amber-200">
+              <AlertCircle size={17} className="text-amber-400 shrink-0 mt-0.5" />
+              <div className="space-y-1">
+                <p className="font-bold text-amber-300">Payout Bank Account Pending</p>
+                <p className="text-amber-200/85 leading-relaxed">
+                  Your storefront menu is live for browsing, and online checkout will activate as soon as you add a verified Nigerian bank account in{' '}
+                  <strong className="text-white">Vendor Settings → Banking &amp; Payouts</strong>.
+                </p>
+              </div>
+            </div>
+          )}
 
           {/* Step 2: Vendor Dashboard & Storefront */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -889,86 +853,41 @@ const OnboardVendorForm = () => {
               <div className="border-b border-white/5 pb-3">
                 <h3 className="text-base font-bold text-white flex items-center gap-2">
                   <CreditCard size={18} className="text-green-400" />
-                  Bank Account for Daily Payouts
+                  Bank Account for Payouts
                 </h3>
                 <p className="text-xs text-gray-400 mt-0.5">
-                  Verified student payments are disbursed directly to this Nigerian bank account every day.
+                  Withdraw delivered order earnings anytime (min. ₦1,000) or receive automatic 6:00 PM WAT daily payouts.
                 </p>
               </div>
 
-              {/* Bank Selector */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold uppercase tracking-wider text-gray-300">
-                  Select Your Bank <span className="text-[#FA6131]">*</span>
-                </label>
-                <select
-                  required
-                  value={bankCode}
-                  onChange={handleBankCodeChange}
-                  className="w-full bg-[#0f1118] border border-white/10 rounded-2xl px-4 py-3 text-sm font-bold text-white focus:outline-none focus:border-green-400 transition-colors"
-                >
-                  <option value="">Choose bank or fintech…</option>
-                  {NIGERIAN_BANKS.map((b) => (
-                    <option key={b.code} value={b.code}>
-                      {b.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* 10-Digit Account Number */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold uppercase tracking-wider text-gray-300">
-                  10-Digit NUBAN Account Number <span className="text-[#FA6131]">*</span>
-                </label>
-                <div className="relative">
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    required
-                    maxLength={10}
-                    placeholder="0123456789"
-                    value={accountNumber}
-                    onChange={handleAccountNumberChange}
-                    className="w-full bg-[#0f1118] border border-white/10 rounded-2xl px-4 py-3 text-base font-mono font-bold tracking-wider text-white focus:outline-none focus:border-green-400 transition-colors"
-                  />
-                  {resolvingBank && (
-                    <div className="absolute right-3.5 top-1/2 -translate-y-1/2 flex items-center gap-1.5 text-xs text-gray-400 font-bold">
-                      <Loader2 size={14} className="animate-spin text-green-400" />
-                      <span>Verifying…</span>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Resolved / Manual Account Name */}
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold uppercase tracking-wider text-gray-300">
-                    Account Holder Name <span className="text-[#FA6131]">*</span>
-                  </label>
-                  {bankResolved && (
-                    <span className="text-[10px] font-bold text-green-400 bg-green-500/10 px-2 py-0.5 rounded-full border border-green-500/20 flex items-center gap-1">
-                      <Check size={11} />
-                      Verified
-                    </span>
-                  )}
-                </div>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. SADE AFOLABI"
-                  value={accountName}
-                  onChange={(e) => setAccountName(e.target.value)}
-                  className={`w-full bg-[#0f1118] border rounded-2xl px-4 py-3 text-sm font-bold text-white focus:outline-none transition-colors ${
-                    bankResolved
-                      ? 'border-green-500/40 bg-green-500/[0.02]'
-                      : 'border-white/10 focus:border-green-400'
-                  }`}
+              {!skipBankSetup ? (
+                <BankAccountSelector
+                  bankCode={bankCode}
+                  accountNumber={accountNumber}
+                  accountName={accountName}
+                  verified={bankResolved}
+                  onChange={handleBankSelectionChange}
                 />
-                {bankResolveError && (
-                  <p className="text-[11px] text-amber-400">{bankResolveError}</p>
-                )}
+              ) : (
+                <div className="bg-amber-500/10 border border-amber-500/25 rounded-2xl p-4 space-y-1.5 text-xs text-amber-200">
+                  <p className="font-bold text-amber-300">Bank setup skipped for now</p>
+                  <p className="leading-relaxed text-amber-200/85">
+                    Your store will launch in <strong className="text-white">Payout Pending</strong> mode. Students can browse your menu, and online checkout activates as soon as you verify your bank in Settings → Banking &amp; Payouts.
+                  </p>
+                </div>
+              )}
+
+              {/* Skip for now toggle */}
+              <div className="pt-2 border-t border-white/5 flex items-center justify-between gap-3">
+                <label className="flex items-center gap-2.5 text-xs text-gray-300 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={skipBankSetup}
+                    onChange={(e) => setSkipBankSetup(e.target.checked)}
+                    className="w-4 h-4 accent-[#FA6131] rounded cursor-pointer"
+                  />
+                  <span>Skip bank setup for now (add later in Settings)</span>
+                </label>
               </div>
             </div>
           )}

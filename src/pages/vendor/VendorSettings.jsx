@@ -20,30 +20,8 @@ import StoreSettingsWidget from '../../components/vendor/StoreSettingsWidget';
 import StoreStatusWidget from '../../components/vendor/StoreStatusWidget';
 import VendorSecurityPanel from '../../components/vendor/VendorSecurityPanel';
 import PinAuthorizeModal from '../../components/vendor/PinAuthorizeModal';
+import BankAccountSelector from '../../components/vendor/BankAccountSelector';
 import { vendorService } from '../../services/vendorService';
-import { getApiErrorMessage } from '../../services/api';
-
-const NIGERIAN_BANKS = [
-  { name: 'Opay', code: '090267' },
-  { name: 'Palmpay', code: '090275' },
-  { name: 'Moniepoint', code: '090405' },
-  { name: 'Kuda Bank', code: '50211' },
-  { name: 'Guaranty Trust Bank (GTBank)', code: '058' },
-  { name: 'Access Bank', code: '044' },
-  { name: 'United Bank for Africa (UBA)', code: '033' },
-  { name: 'Zenith Bank', code: '057' },
-  { name: 'First Bank of Nigeria', code: '011' },
-  { name: 'Wema Bank / ALAT', code: '035' },
-  { name: 'Fidelity Bank', code: '070' },
-  { name: 'First City Monument Bank (FCMB)', code: '214' },
-  { name: 'Stanbic IBTC Bank', code: '221' },
-  { name: 'Union Bank of Nigeria', code: '032' },
-  { name: 'Sterling Bank', code: '232' },
-  { name: 'Polaris Bank', code: '076' },
-  { name: 'Providus Bank', code: '101' },
-  { name: 'Ecobank Nigeria', code: '050' },
-  { name: 'Keystone Bank', code: '082' },
-];
 
 const VALID_TABS = new Set(['all', 'riders', 'delivery', 'hours', 'status', 'banking', 'security']);
 
@@ -60,9 +38,7 @@ const VendorSettings = () => {
   const [bankCode, setBankCode] = useState('');
   const [accountNumber, setAccountNumber] = useState('');
   const [accountName, setAccountName] = useState('');
-  const [resolvingBank, setResolvingBank] = useState(false);
   const [bankResolved, setBankResolved] = useState(false);
-  const [bankResolveNote, setBankResolveNote] = useState(null);
   const [bankFeedback, setBankFeedback] = useState(null);
   const [bankPinModalOpen, setBankPinModalOpen] = useState(false);
 
@@ -87,50 +63,16 @@ const VendorSettings = () => {
     }
   };
 
-  const handleResolveBank = useCallback(async (num, code) => {
-    if (num.length === 10 && code) {
-      setResolvingBank(true);
-      setBankResolveNote(null);
-      try {
-        const res = await vendorService.resolveBank(num, code);
-        if (res?.account_name) {
-          setAccountName(res.account_name);
-          setBankResolved(true);
-        } else {
-          setBankResolved(false);
-        }
-      } catch {
-        setBankResolved(false);
-        setBankResolveNote('Could not auto-verify account name. You can enter it manually below.');
-      } finally {
-        setResolvingBank(false);
-      }
-    } else {
-      setBankResolved(false);
-    }
+  const handleBankSelectionChange = useCallback((next) => {
+    setBankCode(next.bankCode || '');
+    setAccountNumber(next.accountNumber || '');
+    setAccountName(next.accountName || '');
+    setBankResolved(Boolean(next.verified));
   }, []);
 
-  const handleAccountNumberChange = (e) => {
-    const digits = e.target.value.replace(/\D/g, '').slice(0, 10);
-    setAccountNumber(digits);
-    if (digits.length === 10 && bankCode) {
-      handleResolveBank(digits, bankCode);
-    } else {
-      setBankResolved(false);
-    }
-  };
-
-  const handleBankCodeChange = (e) => {
-    const code = e.target.value;
-    setBankCode(code);
-    if (accountNumber.length === 10 && code) {
-      handleResolveBank(accountNumber, code);
-    } else {
-      setBankResolved(false);
-    }
-  };
-
-  const canSubmitBank = Boolean(bankCode && accountNumber.length === 10 && accountName.trim().length >= 2);
+  const canSubmitBank = Boolean(
+    bankCode && accountNumber.length === 10 && bankResolved && accountName.trim().length >= 2
+  );
 
   const handleBankFormSubmit = (e) => {
     e.preventDefault();
@@ -154,10 +96,9 @@ const VendorSettings = () => {
     setAccountNumber('');
     setAccountName('');
     setBankResolved(false);
-    setBankResolveNote(null);
     setBankFeedback({
       type: 'success',
-      msg: res?.message || 'Payout bank account updated successfully.',
+      msg: res?.message || 'Payout bank account updated and verified.',
     });
     setRefreshKey((k) => k + 1);
   };
@@ -265,10 +206,17 @@ const VendorSettings = () => {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-extrabold flex items-center gap-1">
-                    <ShieldCheck size={11} />
-                    Settlements Active
-                  </span>
+                  {settlement?.payout_ready ? (
+                    <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-extrabold flex items-center gap-1">
+                      <ShieldCheck size={11} />
+                      Payout Ready
+                    </span>
+                  ) : (
+                    <span className="px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/25 text-[10px] font-extrabold flex items-center gap-1">
+                      <AlertCircle size={11} />
+                      Payout Pending
+                    </span>
+                  )}
                   <button
                     type="button"
                     onClick={() => {
@@ -277,7 +225,7 @@ const VendorSettings = () => {
                     }}
                     className="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-gray-200 transition-colors cursor-pointer"
                   >
-                    {showBankForm ? 'Close' : 'Update Bank Account'}
+                    {showBankForm ? 'Close' : settlement?.payout_ready ? 'Update Bank Account' : 'Add Verified Bank'}
                   </button>
                 </div>
               </div>
@@ -344,73 +292,13 @@ const VendorSettings = () => {
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-semibold uppercase tracking-wider text-gray-300">
-                        Bank
-                      </label>
-                      <select
-                        value={bankCode}
-                        onChange={handleBankCodeChange}
-                        required
-                        className="w-full bg-[#171B26] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#FA6131]"
-                      >
-                        <option value="">Select bank...</option>
-                        {NIGERIAN_BANKS.map((bank) => (
-                          <option key={bank.code} value={bank.code}>
-                            {bank.name}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-semibold uppercase tracking-wider text-gray-300">
-                        10-Digit Account Number
-                      </label>
-                      <input
-                        type="text"
-                        inputMode="numeric"
-                        maxLength={10}
-                        required
-                        value={accountNumber}
-                        onChange={handleAccountNumberChange}
-                        placeholder="0123456789"
-                        className="w-full bg-[#171B26] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm font-bold tabular-nums text-white placeholder:text-gray-500 focus:outline-none focus:border-[#FA6131]"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between">
-                      <label className="text-xs font-semibold uppercase tracking-wider text-gray-300">
-                        Account Name
-                      </label>
-                      {resolvingBank && (
-                        <span className="inline-flex items-center gap-1 text-[11px] text-gray-400">
-                          <Loader2 size={12} className="animate-spin" />
-                          Verifying...
-                        </span>
-                      )}
-                      {bankResolved && !resolvingBank && (
-                        <span className="inline-flex items-center gap-1 text-[11px] text-emerald-400 font-semibold">
-                          <CheckCircle2 size={12} />
-                          Verified
-                        </span>
-                      )}
-                    </div>
-                    <input
-                      type="text"
-                      required
-                      value={accountName}
-                      onChange={(e) => setAccountName(e.target.value)}
-                      placeholder="Auto-filled once bank & account number are entered"
-                      className="w-full bg-[#171B26] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-gray-500 focus:outline-none focus:border-[#FA6131]"
-                    />
-                    {bankResolveNote && (
-                      <p className="text-[11px] text-amber-300">{bankResolveNote}</p>
-                    )}
-                  </div>
+                  <BankAccountSelector
+                    bankCode={bankCode}
+                    accountNumber={accountNumber}
+                    accountName={accountName}
+                    verified={bankResolved}
+                    onChange={handleBankSelectionChange}
+                  />
 
                   <div className="flex justify-end gap-2">
                     <button
@@ -422,11 +310,11 @@ const VendorSettings = () => {
                     </button>
                     <button
                       type="submit"
-                      disabled={!canSubmitBank || resolvingBank}
+                      disabled={!canSubmitBank}
                       className="px-4 py-2 rounded-xl bg-[#FA6131] hover:bg-[#e85525] text-white text-xs font-bold flex items-center gap-1.5 transition-colors disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
                     >
                       <KeyRound size={13} />
-                      <span>Save Bank Account</span>
+                      <span>Save Verified Bank</span>
                     </button>
                   </div>
                 </form>

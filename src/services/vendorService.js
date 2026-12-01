@@ -71,6 +71,12 @@ export const vendorService = {
     return response.data;
   },
 
+  /** GET /vendors/banks — live Nigerian bank catalog from Bachs (24h cached) */
+  getBanks: async (country = 'NG') => {
+    const response = await apiClient.get('/vendors/banks', { params: { country } });
+    return response.data;
+  },
+
   /** GET /vendors/resolve-bank — verify Nigerian bank account */
   resolveBank: async (accountNumber, bankCode) => {
     const response = await apiClient.get('/vendors/resolve-bank', {
@@ -90,9 +96,22 @@ export const vendorService = {
     return response.data;
   },
 
-  /** GET /vendors/me/settlement/today — live tally of verified Bachs transactions awaiting EOD transfer */
+  /** GET /vendors/me/settlement/today — live tally of verified Bachs transactions, withdrawable net & payout history */
   getTodaySettlement: async () => {
     const response = await apiClient.get('/vendors/me/settlement/today');
+    return response.data;
+  },
+
+  /** GET /vendors/me/payouts — historical payouts */
+  getPayoutHistory: async (limit = 30) => {
+    const response = await apiClient.get('/vendors/me/payouts', { params: { limit } });
+    return response.data;
+  },
+
+  /** POST /vendors/me/payouts/withdraw — PIN-protected instant payout of delivered net earnings */
+  withdrawInstantPayout: async (pin) => {
+    const config = pin ? { headers: { 'X-Vendor-PIN': pin } } : {};
+    const response = await apiClient.post('/vendors/me/payouts/withdraw', {}, config);
     return response.data;
   },
 
