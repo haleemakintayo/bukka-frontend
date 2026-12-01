@@ -266,4 +266,10 @@ export const adminService = {
     const response = await apiClient.post(`/admin/vendors/${vendorId}/payout`);
     return response.data;
   },
+
+  /** POST /admin/payouts/run-all — Run daily sweep across all eligible payout-ready vendors */
+  runAllPayouts: async () => {
+    const response = await apiClient.post('/admin/payouts/run-all');
+    return response.data;
+  },
 };

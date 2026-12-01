@@ -89,6 +89,10 @@ const VendorDetails = () => {
         bank_code:      data.bank_code      || '',
         account_number: data.account_number || '',
         account_name:   data.account_name   || '',
+        commission_rate_percent:
+          data.commission_rate_bps !== null && data.commission_rate_bps !== undefined
+            ? String(data.commission_rate_bps / 100)
+            : '',
         is_active:      data.is_active ?? true,
       });
     } catch (err) {
@@ -126,6 +130,20 @@ const VendorDetails = () => {
     setSaving(true);
     setSaveError(null);
     try {
+      let commissionBps;
+      const rawPct = String(editData.commission_rate_percent ?? '').trim();
+      if (rawPct === '') {
+        commissionBps = -1; // Revert to platform default (5%)
+      } else {
+        const parsedPct = Number(rawPct);
+        if (Number.isNaN(parsedPct) || parsedPct < 0 || parsedPct > 50) {
+          setSaveError('Commission rate must be between 0% and 50% (or leave blank for platform default).');
+          setSaving(false);
+          return;
+        }
+        commissionBps = Math.round(parsedPct * 100);
+      }
+
       await adminService.updateVendor(vendorId, {
         business_name:   editData.business_name?.trim(),
         owner_name:      editData.owner_name?.trim(),
@@ -135,6 +153,7 @@ const VendorDetails = () => {
         bank_code:       editData.bank_code?.trim()      || undefined,
         account_number:  editData.account_number?.trim() || undefined,
         account_name:    editData.account_name?.trim()   || undefined,
+        commission_rate_bps: commissionBps,
         is_active:       editData.is_active,
       });
       await fetchVendor();
@@ -547,6 +566,7 @@ const VendorDetails = () => {
                   { key: 'bank_code',      label: 'Bank Code (e.g. 058)' },
                   { key: 'account_number', label: 'Account Number' },
                   { key: 'account_name',   label: 'Account Name' },
+                  { key: 'commission_rate_percent', label: 'Commission Rate % (blank = 5% default, 0–50)' },
                 ].map(({ key, label }) => (
                   <div key={key}>
                     <label className="block text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-1.5">{label}</label>
@@ -602,6 +622,15 @@ const VendorDetails = () => {
                 <InfoRow icon={Hash}       label="Account Number"      value={vendor.account_number} mono />
                 <InfoRow icon={User}       label="Account Name"        value={vendor.account_name} />
                 <InfoRow icon={Tag}        label="Settlement Destination" value={vendor.bachs_destination_id || vendor.subaccount_code} mono />
+                <InfoRow
+                  icon={Tag}
+                  label="Platform Commission"
+                  value={
+                    vendor.commission_rate_bps !== null && vendor.commission_rate_bps !== undefined
+                      ? `${(vendor.commission_rate_bps / 100).toFixed(2).replace(/\.00$/, '')}% (Custom Override)`
+                      : `${vendor.effective_commission_rate_percent ?? 5}% (Platform Default)`
+                  }
+                />
                 <InfoRow icon={Tag}        label="Slug"                value={vendor.slug} mono />
                 <InfoRow icon={Hash}       label="Vendor ID"           value={vendor.vendor_id} mono />
                 <InfoRow icon={Hash}       label="Internal ID"         value={String(vendor.id ?? '—')} mono />

@@ -13,9 +13,11 @@ const MerchantFloatPayouts = () => {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(null);
 
-  // Manual Payout trigger modal state
+  // Manual Payout & Daily Sweep modal state
   const [selectedVendorForPayout, setSelectedVendorForPayout] = useState(null);
   const [payoutLoading, setPayoutLoading] = useState(false);
+  const [confirmRunAll, setConfirmRunAll] = useState(false);
+  const [runningAll, setRunningAll] = useState(false);
   const [toast, setToast] = useState(null);
 
   const showToast = (type, msg) => {
@@ -69,13 +71,27 @@ const MerchantFloatPayouts = () => {
       setSelectedVendorForPayout(null);
       showToast(
         'success',
-        `Same-day payout initiated! Reference: ${res.reference || res.payout_id || res.transfer_code || 'Success'} 🚀`
+        `Payout initiated (${formatMoney(res.net_amount ?? res.amount_naira)} net)! Ref: ${res.reference || res.payout_id || 'Success'}`
       );
       fetchData(true);
     } catch (err) {
       showToast('error', getApiErrorMessage(err, 'Failed to trigger manual payout.'));
     } finally {
       setPayoutLoading(false);
+    }
+  };
+
+  const handleRunAllPayouts = async () => {
+    setRunningAll(true);
+    try {
+      const res = await adminService.runAllPayouts();
+      setConfirmRunAll(false);
+      showToast('success', res?.message || 'Daily payout sweep completed.');
+      fetchData(true);
+    } catch (err) {
+      showToast('error', getApiErrorMessage(err, 'Failed to run daily payout sweep.'));
+    } finally {
+      setRunningAll(false);
     }
   };
 
@@ -111,14 +127,24 @@ const MerchantFloatPayouts = () => {
           </p>
         </div>
 
-        <button
-          onClick={() => fetchData(true)}
-          disabled={refreshing}
-          className="inline-flex items-center gap-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 px-4 py-2.5 text-sm font-semibold text-gray-400 hover:text-white transition-all self-start"
-        >
-          <RefreshCw size={15} className={refreshing ? 'animate-spin' : ''} />
-          Refresh Balance
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5 self-start">
+          <button
+            onClick={() => setConfirmRunAll(true)}
+            disabled={loading || runningAll}
+            className="inline-flex items-center gap-2 rounded-xl bg-[#FA6131] hover:bg-[#e55225] px-4 py-2.5 text-sm font-bold text-white transition-all disabled:opacity-50 cursor-pointer"
+          >
+            <Send size={15} />
+            Run Daily Sweep Now
+          </button>
+          <button
+            onClick={() => fetchData(true)}
+            disabled={refreshing}
+            className="inline-flex items-center gap-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 px-4 py-2.5 text-sm font-semibold text-gray-400 hover:text-white transition-all cursor-pointer"
+          >
+            <RefreshCw size={15} className={refreshing ? 'animate-spin' : ''} />
+            Refresh Balance
+          </button>
+        </div>
       </div>
 
       {/* Bachs Float Info Banner */}
@@ -188,9 +214,11 @@ const MerchantFloatPayouts = () => {
             </div>
 
             <div className="space-y-3">
-              {vendors.map((vendor) => (
+              {vendors.map((vendor) => {
+                const isPayoutReady = Boolean(vendor.payout_ready || vendor.bachs_destination_id);
+                return (
                 <div
-                  key={vendor.id}
+                  key={vendor.id || vendor.vendor_id}
                   className="bg-[#1e2333] border border-white/5 rounded-2xl p-5 hover:border-white/10 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4"
                 >
                   <div className="flex items-start gap-4 min-w-0">
@@ -199,17 +227,29 @@ const MerchantFloatPayouts = () => {
                     </div>
 
                     <div className="min-w-0">
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 flex-wrap">
                         <h4 className="text-base font-extrabold text-white truncate">{vendor.business_name}</h4>
                         <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase border ${
                           vendor.is_active ? 'bg-green-500/10 text-green-400 border-green-500/20' : 'bg-white/5 text-gray-500 border-white/10'
                         }`}>
                           {vendor.is_active ? 'Active' : 'Inactive'}
                         </span>
+                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase border ${
+                          isPayoutReady
+                            ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
+                            : 'bg-amber-500/10 text-amber-300 border-amber-500/25'
+                        }`}>
+                          {isPayoutReady ? 'Payout Ready' : 'Payout Pending'}
+                        </span>
                       </div>
 
                       <p className="text-xs text-gray-400 mt-1">
                         Owner: <strong className="text-white">{vendor.owner_name}</strong>
+                        {vendor.commission_rate_bps !== null && vendor.commission_rate_bps !== undefined && (
+                          <span className="ml-2 text-[#2CD6EB] font-semibold">
+                            · {(vendor.commission_rate_bps / 100).toFixed(2).replace(/\.00$/, '')}% custom fee
+                          </span>
+                        )}
                       </p>
 
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-500 mt-2 font-mono">
@@ -226,13 +266,16 @@ const MerchantFloatPayouts = () => {
                   <div className="flex flex-row md:flex-col items-center md:items-end justify-between gap-3 shrink-0 pt-3 md:pt-0 border-t md:border-t-0 border-white/5">
                     <button
                       onClick={() => setSelectedVendorForPayout(vendor)}
-                      className="w-full md:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 px-4 py-2.5 text-xs font-extrabold text-white transition-all shadow-lg shadow-emerald-500/20"
+                      disabled={!isPayoutReady}
+                      title={!isPayoutReady ? 'Vendor has not verified a payout bank account yet' : 'Trigger manual payout'}
+                      className="w-full md:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 px-4 py-2.5 text-xs font-extrabold text-white transition-all shadow-lg shadow-emerald-500/20 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                     >
                       <Send size={14} /> Trigger Manual Payout
                     </button>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </>
@@ -266,6 +309,43 @@ const MerchantFloatPayouts = () => {
                 className="flex-1 py-3 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-xs font-bold transition-all shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 {payoutLoading ? <Loader2 size={16} className="animate-spin" /> : 'Confirm Transfer'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Run Daily Sweep Confirmation Modal */}
+      {confirmRunAll && (
+        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
+          <div
+            className="absolute inset-0 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200"
+            onClick={() => !runningAll && setConfirmRunAll(false)}
+          />
+          <div className="relative w-full max-w-md bg-[#171B26] border border-[#FA6131]/25 rounded-3xl p-6 shadow-2xl z-10 animate-in zoom-in-95 duration-200 space-y-4">
+            <div className="w-12 h-12 rounded-2xl bg-[#FA6131]/15 border border-[#FA6131]/25 text-[#FA6131] flex items-center justify-center mx-auto">
+              <Send size={22} />
+            </div>
+            <div className="text-center">
+              <h3 className="text-lg font-extrabold text-white">Run Daily Payout Sweep Now?</h3>
+              <p className="text-xs text-gray-400 mt-2 leading-relaxed">
+                This will sweep all unpaid Delivered/Completed orders across every payout-ready vendor, deduct platform commission, and initiate Bachs bank transfers.
+              </p>
+            </div>
+            <div className="flex gap-3 pt-2">
+              <button
+                onClick={() => setConfirmRunAll(false)}
+                disabled={runningAll}
+                className="flex-1 py-3 bg-white/5 hover:bg-white/10 text-gray-300 rounded-xl text-xs font-bold transition-all disabled:opacity-50 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleRunAllPayouts}
+                disabled={runningAll}
+                className="flex-1 py-3 bg-[#FA6131] hover:bg-[#e55225] text-white rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+              >
+                {runningAll ? <Loader2 size={16} className="animate-spin" /> : 'Confirm Sweep'}
               </button>
             </div>
           </div>
