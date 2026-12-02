@@ -18,9 +18,11 @@ export default {
         bukka: {
           orange: '#FA6131',
           cyan: '#2CD6EB',
-          'dark-surface': '#121620',
-          'card-surface': '#1C2230',
-          'soft-white': '#FAF7EE',
+          'dark-canvas': '#0D0D0D',
+          'dark-surface': '#161616',
+          'card-surface': '#1B1B1B',
+          'dark-border': '#2E2E2E',
+          'soft-white': '#FAFAFA',
         }
       },
       fontFamily: {
@@ -32,6 +34,9 @@ export default {
         'neo': '4px 4px 0px 0px #000000',
         'neo-lg': '6px 6px 0px 0px #000000',
         'neo-xl': '8px 8px 0px 0px #000000',
+        'neo-dark-sm': '2px 2px 0px 0px #070605',
+        'neo-dark': '4px 4px 0px 0px #070605',
+        'neo-dark-lg': '6px 6px 0px 0px #070605',
         'neo-white': '4px 4px 0px 0px #ffffff',
         'neo-cyan': '4px 4px 0px 0px #2CD6EB',
         'neo-orange': '4px 4px 0px 0px #FA6131',

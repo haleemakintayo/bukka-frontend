@@ -2,11 +2,33 @@
 @config "../tailwind.config.js";
 
 @layer base {
-  body {
-    @apply bg-[#FAF7EE] text-gray-950 transition-colors duration-200;
+  html {
+    scroll-behavior: smooth;
   }
+
+  body {
+    @apply bg-[#FAF7EE] text-gray-950 transition-colors duration-200 antialiased;
+    caret-color: #FA6131;
+  }
+
   .dark body {
-    @apply bg-[#11141D] text-[#FAF7EE];
+    @apply bg-[#0D0D0D] text-[#FAFAFA];
+    color-scheme: dark;
+  }
+
+  ::selection {
+    background-color: #FFE600;
+    color: #000000;
+  }
+
+  .dark ::selection {
+    background-color: #FFE600;
+    color: #000000;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #FA6131;
+    outline-offset: 2px;
   }
 }
 
@@ -18,10 +40,20 @@
 .animate-marquee {
   display: flex;
   width: max-content;
-  animation: marquee 20s linear infinite;
+  animation: marquee 22s linear infinite;
 }
 
 .animate-marquee:hover {
   animation-play-state: paused;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-marquee {
+    animation: none;
+  }
+}
+
 
