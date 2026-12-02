@@ -3,6 +3,7 @@ import { Routes, Route, Outlet, Navigate } from 'react-router-dom';
 import { CartProvider } from './context/CartContext';
 import LandingNavbar from './components/LandingNavbar';
 import LandingFooter from './components/LandingFooter';
+import OfflineBanner from './components/OfflineBanner';
 import AdminSidebar from './components/AdminSidebar';
 import './App.css';
 
@@ -22,6 +23,8 @@ import VendorOnboardingGuide from './pages/public/VendorOnboardingGuide';
 import PrivacyPolicy from './pages/public/PrivacyPolicy';
 import TermsOfService from './pages/public/TermsOfService';
 import VendorDirectory from './pages/public/VendorDirectory';
+import NotFoundPage from './pages/public/NotFoundPage';
+import MaintenancePage from './pages/public/MaintenancePage';
 
 // Vendor PWA Components
 import { VendorAuthProvider } from './context/VendorAuthContext';
@@ -73,6 +76,7 @@ const VendorApp = () => (
 function App() {
   return (
     <CartProvider>
+      <OfflineBanner />
       <Routes>
         <Route path="/" element={<LandingLayout />}>
           <Route index element={<LandingPage />} />
@@ -123,6 +127,22 @@ function App() {
           {/* Redirect to dashboard by default */}
           <Route index element={<Navigate to="dashboard" replace />} />
         </Route>
+
+        {/* System / Status Routes */}
+        <Route path="/maintenance" element={<MaintenancePage mode="maintenance" />} />
+        <Route path="/offline" element={<MaintenancePage mode="offline" />} />
+
+        {/* 404 Catch-All Route inside LandingLayout */}
+        <Route
+          path="*"
+          element={
+            <>
+              <LandingNavbar />
+              <NotFoundPage />
+              <LandingFooter />
+            </>
+          }
+        />
       </Routes>
     </CartProvider>
   );
