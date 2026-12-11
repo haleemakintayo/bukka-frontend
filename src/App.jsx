@@ -1,5 +1,6 @@
 import React, { Suspense, lazy } from 'react';
 import { Routes, Route, Outlet, Navigate } from 'react-router-dom';
+import { Analytics } from '@vercel/analytics/react';
 import { CartProvider } from './context/CartContext';
 import { VendorAuthProvider } from './context/VendorAuthContext';
 import LandingNavbar from './components/LandingNavbar';
@@ -157,6 +158,7 @@ function App() {
           />
         </Routes>
       </Suspense>
+      <Analytics />
     </CartProvider>
   );
 }

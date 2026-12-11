@@ -1,10 +1,27 @@
+import { track } from '@vercel/analytics';
+
 export const trackEvent = (name, props = {}) => {
   if (typeof window === 'undefined' || !name) return;
 
   try {
-    if (typeof window.va === 'function') {
-      window.va('event', { name, ...props });
+    const vercelProps = Object.entries(props || {}).reduce((acc, [key, value]) => {
+      if (
+        value === null ||
+        typeof value === 'string' ||
+        typeof value === 'number' ||
+        typeof value === 'boolean'
+      ) {
+        acc[key] = value;
+      }
+      return acc;
+    }, {});
+
+    if (Object.keys(vercelProps).length > 0) {
+      track(name, vercelProps);
+    } else {
+      track(name);
     }
+
     if (typeof window.gtag === 'function') {
       window.gtag('event', name, props);
     }
