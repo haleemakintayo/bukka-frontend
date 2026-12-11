@@ -8,7 +8,9 @@ import {
 } from 'lucide-react';
 import { publicService } from '../../services/publicService';
 import { getApiErrorMessage } from '../../services/api';
+import { WHATSAPP_BOT_NUMBER } from '../../config/constants';
 import VendorQRCard from '../../components/VendorQRCard';
+import { usePageMeta } from '../../hooks/usePageMeta';
 
 // ── CUISINE CATEGORIES ───────────────────────────────────────────────────────
 const CATEGORIES = [
@@ -23,7 +25,7 @@ const CATEGORIES = [
 const POPULAR_QUICK_TAGS = ['Jollof Rice', 'Amala & Ewedu', 'Beef Suya', 'Shawarma', 'Catfish Pepper Soup', 'Fried Rice'];
 
 // ── GENERAL ORDERING & AI CONCIERGE CHAT NUMBER ─────────────────────────────
-export const GENERAL_WHATSAPP_NUMBER = '2349068778689';
+export const GENERAL_WHATSAPP_NUMBER = WHATSAPP_BOT_NUMBER;
 
 /**
  * Builds the verified direct chat URL with a contextual prefilled order message.
@@ -44,9 +46,9 @@ export const buildVendorChatUrl = (vendor) => {
 const VendorSkeleton = ({ viewMode }) => {
   if (viewMode === 'list') {
     return (
-      <div className="bg-white dark:bg-[#1C2230] border-3 border-black dark:border-white rounded-2xl p-5 shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#fff] animate-pulse flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div className="bg-white dark:bg-[#171717] border-3 border-black dark:border-[#2E2E2E] rounded-2xl p-5 shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#2A2A2A] animate-pulse flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="flex items-center gap-4 min-w-0 flex-1">
-          <div className="w-14 h-14 rounded-xl bg-gray-300 dark:bg-gray-700 border-2 border-black dark:border-white shrink-0" />
+          <div className="w-14 h-14 rounded-xl bg-gray-300 dark:bg-gray-700 border-2 border-black dark:border-[#2E2E2E] shrink-0" />
           <div className="flex-1 space-y-2.5">
             <div className="h-4 bg-gray-300 dark:bg-gray-700 rounded w-1/3" />
             <div className="h-3 bg-gray-200 dark:bg-gray-800 rounded w-1/2" />
@@ -54,16 +56,16 @@ const VendorSkeleton = ({ viewMode }) => {
           </div>
         </div>
         <div className="flex gap-2 w-full md:w-auto">
-          <div className="h-10 bg-gray-300 dark:bg-gray-700 rounded-xl w-32 border-2 border-black dark:border-white" />
-          <div className="h-10 bg-gray-200 dark:bg-gray-800 rounded-xl w-24 border-2 border-black dark:border-white" />
+          <div className="h-10 bg-gray-300 dark:bg-gray-700 rounded-xl w-32 border-2 border-black dark:border-[#2E2E2E]" />
+          <div className="h-10 bg-gray-200 dark:bg-gray-800 rounded-xl w-24 border-2 border-black dark:border-[#2E2E2E]" />
         </div>
       </div>
     );
   }
 
   return (
-    <div className="bg-white dark:bg-[#1C2230] border-3 border-black dark:border-white rounded-2xl overflow-hidden shadow-[6px_6px_0px_0px_#000] dark:shadow-[6px_6px_0px_0px_#2CD6EB] animate-pulse flex flex-col">
-      <div className="h-20 bg-gray-200 dark:bg-gray-800 border-b-3 border-black dark:border-white" />
+    <div className="bg-white dark:bg-[#171717] border-3 border-black dark:border-[#2E2E2E] rounded-2xl overflow-hidden shadow-[6px_6px_0px_0px_#000] dark:shadow-[6px_6px_0px_0px_#2A2A2A] animate-pulse flex flex-col">
+      <div className="h-20 bg-gray-200 dark:bg-gray-800 border-b-3 border-black dark:border-[#2E2E2E]" />
       <div className="p-5 pt-0 relative flex-1 space-y-3">
         <div className="w-14 h-14 rounded-xl bg-gray-300 dark:bg-gray-700 border-3 border-black -mt-7 mb-3" />
         <div className="h-4 bg-gray-300 dark:bg-gray-700 rounded w-1/2" />
@@ -102,12 +104,12 @@ const QuickPreviewModal = ({ vendor, onClose, onQRClick }) => {
         onClick={onClose}
       />
       <div
-        className="relative w-full max-w-lg bg-[#FAF7EE] dark:bg-[#171B26] border-4 border-black dark:border-white rounded-3xl overflow-hidden shadow-[10px_10px_0px_0px_#000] dark:shadow-[10px_10px_0px_0px_#2CD6EB] z-10 animate-in zoom-in-95 duration-200"
+        className="relative w-full max-w-lg bg-[#FAF7EE] dark:bg-[#171717] border-4 border-black dark:border-[#2E2E2E] rounded-3xl overflow-hidden shadow-[10px_10px_0px_0px_#000] dark:shadow-[8px_8px_0px_0px_#000] z-10 animate-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header Banner */}
         <div
-          className="h-24 relative p-4 flex justify-between items-start border-b-3 border-black dark:border-white"
+          className="h-24 relative p-4 flex justify-between items-start border-b-3 border-black dark:border-[#2E2E2E]"
           style={{ backgroundColor: bannerBg }}
         >
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-white text-black border-2 border-black shadow-[2px_2px_0px_0px_#000] text-xs font-display font-black uppercase tracking-wider">
@@ -117,7 +119,7 @@ const QuickPreviewModal = ({ vendor, onClose, onQRClick }) => {
           <button
             onClick={onClose}
             aria-label="Close modal"
-            className="w-9 h-9 rounded-xl bg-white dark:bg-[#111] text-black dark:text-white border-2 border-black dark:border-white shadow-[2px_2px_0px_0px_#000] dark:shadow-[2px_2px_0px_0px_#fff] hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none flex items-center justify-center transition-all cursor-pointer"
+            className="w-9 h-9 rounded-xl bg-white dark:bg-[#111] text-black dark:text-white border-2 border-black dark:border-[#2E2E2E] shadow-[2px_2px_0px_0px_#000] dark:shadow-[2px_2px_0px_0px_#2A2A2A] hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none flex items-center justify-center transition-all cursor-pointer"
           >
             <X size={18} className="stroke-[3]" />
           </button>
@@ -148,12 +150,12 @@ const QuickPreviewModal = ({ vendor, onClose, onQRClick }) => {
           </p>
 
           {/* Quick Info Grid */}
-          <div className="grid grid-cols-3 gap-2.5 bg-white dark:bg-[#121620] border-2 border-black dark:border-white rounded-xl p-3 mb-5 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#fff]">
+          <div className="grid grid-cols-3 gap-2.5 bg-white dark:bg-[#111111] border-2 border-black dark:border-[#2E2E2E] rounded-xl p-3 mb-5 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#2A2A2A]">
             <div className="text-center">
               <p className="text-[10px] uppercase font-display font-black text-gray-500 dark:text-gray-400">Location</p>
               <p className="text-xs font-display font-extrabold text-black dark:text-white truncate mt-0.5">{vendor.location || 'Campus Core'}</p>
             </div>
-            <div className="text-center border-x-2 border-black/20 dark:border-white/20 px-1">
+            <div className="text-center border-x-2 border-black/20 dark:border-[#2A2A2A] px-1">
               <p className="text-[10px] uppercase font-display font-black text-gray-500 dark:text-gray-400">Delivery</p>
               <p className="text-xs font-display font-extrabold text-[#FA6131] mt-0.5">{vendor.prep_time || '10-20 min'}</p>
             </div>
@@ -176,7 +178,7 @@ const QuickPreviewModal = ({ vendor, onClose, onQRClick }) => {
                 {vendor.popular_items.map((item, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center justify-between text-xs bg-white dark:bg-[#121620] border-2 border-black dark:border-white rounded-lg px-3 py-2 text-gray-900 dark:text-gray-100 shadow-[2px_2px_0px_0px_#000] dark:shadow-[2px_2px_0px_0px_#fff]"
+                    className="flex items-center justify-between text-xs bg-white dark:bg-[#111111] border-2 border-black dark:border-[#2E2E2E] rounded-lg px-3 py-2 text-gray-900 dark:text-gray-100 shadow-[2px_2px_0px_0px_#000] dark:shadow-[2px_2px_0px_0px_#2A2A2A]"
                   >
                     <span className="font-semibold">{item}</span>
                     <span className="text-[10px] font-display font-black uppercase text-black bg-[#2CD6EB] border border-black px-2 py-0.5 rounded shadow-[1px_1px_0px_0px_#000]">Fast Prep</span>
@@ -215,7 +217,7 @@ const QuickPreviewModal = ({ vendor, onClose, onQRClick }) => {
                 onClose();
                 onQRClick(vendor);
               }}
-              className="px-4 py-3 rounded-xl bg-white dark:bg-[#121620] text-black dark:text-white border-3 border-black dark:border-white shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#fff] hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none transition-all flex items-center justify-center gap-2 text-sm font-bold cursor-pointer"
+              className="px-4 py-3 rounded-xl bg-white dark:bg-[#111111] text-black dark:text-white border-3 border-black dark:border-[#2E2E2E] shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#2A2A2A] hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none transition-all flex items-center justify-center gap-2 text-sm font-bold cursor-pointer"
               title="Get QR Card"
             >
               <QrCode size={18} />
@@ -256,11 +258,11 @@ const VendorGridCard = ({ vendor, onQRClick, onPreviewClick }) => {
   };
 
   return (
-    <div className="group relative bg-white dark:bg-[#1C2230] border-2 sm:border-3 border-black dark:border-white rounded-2xl overflow-hidden shadow-[3px_3px_0px_0px_#000] sm:shadow-[5px_5px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#2CD6EB] sm:dark:shadow-[5px_5px_0px_0px_#2CD6EB] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[2px_2px_0px_0px_#000] sm:hover:shadow-[3px_3px_0px_0px_#000] transition-all flex flex-col justify-between">
+    <div className="group relative bg-white dark:bg-[#171717] border-2 sm:border-3 border-black dark:border-[#2E2E2E] rounded-2xl overflow-hidden shadow-[3px_3px_0px_0px_#000] sm:shadow-[5px_5px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#2A2A2A] sm:dark:shadow-[5px_5px_0px_0px_#2A2A2A] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[2px_2px_0px_0px_#000] sm:hover:shadow-[3px_3px_0px_0px_#000] transition-all flex flex-col justify-between">
       <div>
         {/* Decorative Top Banner */}
         <div
-          className="h-20 relative p-3.5 flex items-start justify-between border-b-2 sm:border-b-3 border-black dark:border-white"
+          className="h-20 relative p-3.5 flex items-start justify-between border-b-2 sm:border-b-3 border-black dark:border-[#2E2E2E]"
           style={{ backgroundColor: bannerBg }}
         >
           {/* Category badge */}
@@ -289,21 +291,21 @@ const VendorGridCard = ({ vendor, onQRClick, onPreviewClick }) => {
             <div className="flex items-center gap-1.5">
               <button
                 onClick={handleShare}
-                className="w-8 h-8 rounded-lg bg-white dark:bg-[#121620] hover:bg-[#FFE600] dark:hover:bg-[#FFE600] text-black dark:text-white hover:text-black flex items-center justify-center transition-all border-2 border-black dark:border-white shadow-[2px_2px_0px_0px_#000] dark:shadow-[2px_2px_0px_0px_#fff] active:translate-x-0.5 active:translate-y-0.5 cursor-pointer"
+                className="w-8 h-8 rounded-lg bg-white dark:bg-[#111111] hover:bg-[#FFE600] dark:hover:bg-[#FFE600] text-black dark:text-white hover:text-black flex items-center justify-center transition-all border-2 border-black dark:border-[#2E2E2E] shadow-[2px_2px_0px_0px_#000] dark:shadow-[2px_2px_0px_0px_#2A2A2A] active:translate-x-0.5 active:translate-y-0.5 cursor-pointer"
                 title="Copy share link"
               >
                 {copied ? <Check size={14} className="text-emerald-600 stroke-[3]" /> : <Share2 size={14} />}
               </button>
               <button
                 onClick={() => onPreviewClick(vendor)}
-                className="w-8 h-8 rounded-lg bg-white dark:bg-[#121620] hover:bg-[#2CD6EB] text-black dark:text-white hover:text-black flex items-center justify-center transition-all border-2 border-black dark:border-white shadow-[2px_2px_0px_0px_#000] dark:shadow-[2px_2px_0px_0px_#fff] active:translate-x-0.5 active:translate-y-0.5 cursor-pointer"
+                className="w-8 h-8 rounded-lg bg-white dark:bg-[#111111] hover:bg-[#2CD6EB] text-black dark:text-white hover:text-black flex items-center justify-center transition-all border-2 border-black dark:border-[#2E2E2E] shadow-[2px_2px_0px_0px_#000] dark:shadow-[2px_2px_0px_0px_#2A2A2A] active:translate-x-0.5 active:translate-y-0.5 cursor-pointer"
                 title="Quick preview"
               >
                 <Eye size={14} />
               </button>
               <button
                 onClick={() => onQRClick(vendor)}
-                className="w-8 h-8 rounded-lg bg-white dark:bg-[#121620] hover:bg-[#FA6131] text-black dark:text-white hover:text-white flex items-center justify-center transition-all border-2 border-black dark:border-white shadow-[2px_2px_0px_0px_#000] dark:shadow-[2px_2px_0px_0px_#fff] active:translate-x-0.5 active:translate-y-0.5 cursor-pointer"
+                className="w-8 h-8 rounded-lg bg-white dark:bg-[#111111] hover:bg-[#FA6131] text-black dark:text-white hover:text-white flex items-center justify-center transition-all border-2 border-black dark:border-[#2E2E2E] shadow-[2px_2px_0px_0px_#000] dark:shadow-[2px_2px_0px_0px_#2A2A2A] active:translate-x-0.5 active:translate-y-0.5 cursor-pointer"
                 title="QR Card"
               >
                 <QrCode size={14} />
@@ -369,7 +371,7 @@ const VendorGridCard = ({ vendor, onQRClick, onPreviewClick }) => {
         ) : (
           <button
             onClick={() => onPreviewClick(vendor)}
-            className="flex-1 flex items-center justify-center gap-1.5 bg-white dark:bg-[#121620] text-black dark:text-white font-display font-black text-xs uppercase tracking-wider rounded-xl py-2.5 border-2 border-black dark:border-white shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#fff] transition-all cursor-pointer"
+            className="flex-1 flex items-center justify-center gap-1.5 bg-white dark:bg-[#111111] text-black dark:text-white font-display font-black text-xs uppercase tracking-wider rounded-xl py-2.5 border-2 border-black dark:border-[#2E2E2E] shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#2A2A2A] transition-all cursor-pointer"
           >
             Quick Info
           </button>
@@ -391,7 +393,7 @@ const VendorListRow = ({ vendor, onQRClick, onPreviewClick }) => {
   const waUrl = buildVendorChatUrl(vendor);
 
   return (
-    <div className="group bg-white dark:bg-[#1C2230] border-3 border-black dark:border-white rounded-2xl p-4 transition-all duration-200 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-[5px_5px_0px_0px_#000] dark:shadow-[5px_5px_0px_0px_#fff] hover:translate-x-0.5 hover:translate-y-0.5">
+    <div className="group bg-white dark:bg-[#171717] border-3 border-black dark:border-[#2E2E2E] rounded-2xl p-4 transition-all duration-200 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-[5px_5px_0px_0px_#000] dark:shadow-[5px_5px_0px_0px_#2A2A2A] hover:translate-x-0.5 hover:translate-y-0.5">
       {/* Left: Avatar and Info */}
       <div className="flex items-center gap-4 min-w-0 flex-1">
         <div
@@ -429,10 +431,10 @@ const VendorListRow = ({ vendor, onQRClick, onPreviewClick }) => {
       </div>
 
       {/* Right: Actions */}
-      <div className="flex items-center gap-2 w-full md:w-auto shrink-0 justify-end pt-2 md:pt-0 border-t md:border-t-0 border-black/10 dark:border-white/10">
+      <div className="flex items-center gap-2 w-full md:w-auto shrink-0 justify-end pt-2 md:pt-0 border-t md:border-t-0 border-black/10 dark:border-[#262626]">
         <button
           onClick={() => onPreviewClick(vendor)}
-          className="p-2.5 rounded-xl bg-white dark:bg-[#121620] text-black dark:text-white border-2 border-black dark:border-white shadow-[2px_2px_0px_0px_#000] dark:shadow-[2px_2px_0px_0px_#fff] hover:translate-x-0.5 hover:translate-y-0.5 transition-all cursor-pointer"
+          className="p-2.5 rounded-xl bg-white dark:bg-[#111111] text-black dark:text-white border-2 border-black dark:border-[#2E2E2E] shadow-[2px_2px_0px_0px_#000] dark:shadow-[2px_2px_0px_0px_#2A2A2A] hover:translate-x-0.5 hover:translate-y-0.5 transition-all cursor-pointer"
           title="Quick preview"
         >
           <Eye size={15} />
@@ -440,7 +442,7 @@ const VendorListRow = ({ vendor, onQRClick, onPreviewClick }) => {
 
         <button
           onClick={() => onQRClick(vendor)}
-          className="p-2.5 rounded-xl bg-white dark:bg-[#121620] text-black dark:text-white border-2 border-black dark:border-white shadow-[2px_2px_0px_0px_#000] dark:shadow-[2px_2px_0px_0px_#fff] hover:translate-x-0.5 hover:translate-y-0.5 transition-all cursor-pointer"
+          className="p-2.5 rounded-xl bg-white dark:bg-[#111111] text-black dark:text-white border-2 border-black dark:border-[#2E2E2E] shadow-[2px_2px_0px_0px_#000] dark:shadow-[2px_2px_0px_0px_#2A2A2A] hover:translate-x-0.5 hover:translate-y-0.5 transition-all cursor-pointer"
           title="Get QR Card"
         >
           <QrCode size={15} />
@@ -474,6 +476,13 @@ const VendorListRow = ({ vendor, onQRClick, onPreviewClick }) => {
 
 // ── MAIN PAGE COMPONENT ──────────────────────────────────────────────────────
 const VendorDirectory = () => {
+  usePageMeta({
+    title: 'Vendor Directory | Bukka AI',
+    description:
+      'Browse verified Nigerian food businesses on Bukka AI, explore live menus, and order via WhatsApp or Web.',
+    canonicalPath: '/vendors',
+  });
+
   const [vendors, setVendors]           = useState([]);
   const [loading, setLoading]           = useState(true);
   const [error, setError]               = useState(null);
@@ -506,7 +515,7 @@ const VendorDirectory = () => {
       setVendors(list);
     } catch (err) {
       console.error('Error loading vendors from API:', err);
-      setError(getApiErrorMessage(err, 'Could not load campus vendors. Please check your connection.'));
+      setError(getApiErrorMessage(err, 'Could not load food vendors right now. Please check your connection and try again.'));
       setVendors([]);
     } finally {
       setLoading(false);
@@ -551,21 +560,21 @@ const VendorDirectory = () => {
   }, [vendors, selectedCategory, sortBy]);
 
   return (
-    <div className="bg-[#FAF7EE] dark:bg-[#11141D] text-gray-950 dark:text-gray-100 min-h-screen selection:bg-[#FFE600] selection:text-black">
+    <div className="bg-[#FAF7EE] dark:bg-[#0D0D0D] text-gray-950 dark:text-gray-100 min-h-screen pb-24 selection:bg-[#FFE600] selection:text-black">
       
       {/* ── HERO SECTION ──────────────────────────────────────────────────── */}
-      <section className="relative pt-12 md:pt-20 pb-12 border-b-3 border-black dark:border-white">
+      <section className="relative pt-12 md:pt-20 pb-12 border-b-3 border-black dark:border-[#2E2E2E]">
         <div className="max-w-6xl mx-auto px-4 md:px-6 text-center">
           
           {/* Top Sticker Pill */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg border-2 border-black dark:border-white bg-[#FFE600] text-black font-display font-black text-xs uppercase tracking-wider shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#fff] mb-6">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg border-2 border-black dark:border-[#2E2E2E] bg-[#FFE600] text-black font-display font-black text-xs uppercase tracking-wider shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#2A2A2A] mb-6">
             <Sparkles size={14} className="fill-black" />
-            <span>Campus Food Discovery • Live Directory</span>
+            <span>Food Vendor Discovery • Live Directory</span>
           </div>
 
           {/* High-Impact Headline */}
           <h1 className="text-3xl sm:text-5xl md:text-6xl font-display font-black tracking-tight text-gray-950 dark:text-white leading-[1.15] mb-5">
-            Discover Campus <br className="hidden sm:inline" />
+            Discover Local <br className="hidden sm:inline" />
             <span className="relative inline-block px-3 py-0.5 mx-1 bg-[#2CD6EB] text-black border-3 border-black rounded-xl shadow-[4px_4px_0px_0px_#000] -rotate-1">
               Bukkas & Food Spots
             </span>
@@ -573,12 +582,12 @@ const VendorDirectory = () => {
 
           {/* Subtitle */}
           <p className="text-gray-800 dark:text-gray-300 text-sm sm:text-base md:text-lg max-w-2xl mx-auto mb-8 leading-relaxed font-medium">
-            Browse verified campus food vendors, explore menus, and order instantly via WhatsApp or Web — powered by Bukka AI.
+            Browse verified Nigerian food vendors, explore menus, and order via WhatsApp or Web, powered by Bukka AI.
           </p>
 
           {/* Neo-Brutalist Search Box */}
           <div className="max-w-2xl mx-auto relative mb-6">
-            <div className="relative flex items-center bg-white dark:bg-[#1C2230] border-2 sm:border-3 border-black dark:border-white rounded-2xl shadow-[3px_3px_0px_0px_#000] sm:shadow-[5px_5px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#2CD6EB] sm:dark:shadow-[5px_5px_0px_0px_#2CD6EB] focus-within:translate-x-0.5 focus-within:translate-y-0.5 transition-all overflow-hidden">
+            <div className="relative flex items-center bg-white dark:bg-[#171717] border-2 sm:border-3 border-black dark:border-[#2E2E2E] rounded-2xl shadow-[3px_3px_0px_0px_#000] sm:shadow-[5px_5px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#2A2A2A] sm:dark:shadow-[5px_5px_0px_0px_#2A2A2A] focus-within:translate-x-0.5 focus-within:translate-y-0.5 transition-all overflow-hidden">
               <Search size={20} className="absolute left-4.5 text-black dark:text-white pointer-events-none stroke-[2.5]" />
               <input
                 id="vendor-directory-search"
@@ -592,7 +601,7 @@ const VendorDirectory = () => {
                 <button
                   onClick={() => setSearch('')}
                   aria-label="Clear search"
-                  className="absolute right-3.5 w-8 h-8 rounded-lg bg-[#FAF7EE] dark:bg-[#111] text-black dark:text-white border-2 border-black dark:border-white shadow-[1.5px_1.5px_0px_0px_#000] dark:shadow-[1.5px_1.5px_0px_0px_#fff] hover:translate-x-0.5 hover:translate-y-0.5 flex items-center justify-center transition-all cursor-pointer"
+                  className="absolute right-3.5 w-8 h-8 rounded-lg bg-[#FAF7EE] dark:bg-[#111] text-black dark:text-white border-2 border-black dark:border-[#2E2E2E] shadow-[1.5px_1.5px_0px_0px_#000] dark:shadow-[1.5px_1.5px_0px_0px_#2A2A2A] hover:translate-x-0.5 hover:translate-y-0.5 flex items-center justify-center transition-all cursor-pointer"
                 >
                   <X size={15} className="stroke-[3]" />
                 </button>
@@ -611,7 +620,7 @@ const VendorDirectory = () => {
                 <button
                   key={tag}
                   onClick={() => setSearch(tag)}
-                  className="text-xs font-display font-bold text-gray-950 dark:text-white bg-white dark:bg-[#1C2230] hover:bg-[#FFE600] dark:hover:bg-[#FFE600] hover:text-black border-2 border-black dark:border-white rounded-lg px-3 py-1 shadow-[2px_2px_0px_0px_#000] dark:shadow-[2px_2px_0px_0px_#fff] hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none transition-all cursor-pointer"
+                  className="text-xs font-display font-bold text-gray-950 dark:text-white bg-white dark:bg-[#171717] hover:bg-[#FFE600] dark:hover:bg-[#FFE600] hover:text-black border-2 border-black dark:border-[#2E2E2E] rounded-lg px-3 py-1 shadow-[2px_2px_0px_0px_#000] dark:shadow-[2px_2px_0px_0px_#2A2A2A] hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none transition-all cursor-pointer"
                 >
                   {tag}
                 </button>
@@ -622,7 +631,7 @@ const VendorDirectory = () => {
       </section>
 
       {/* ── STATS / GUARANTEE STRIP ───────────────────────────────────────── */}
-      <section className="border-b-3 border-black dark:border-white bg-[#FFE600] text-black py-3.5 select-none">
+      <section className="border-b-3 border-black dark:border-[#2E2E2E] bg-[#FFE600] text-black py-3.5 select-none">
         <div className="max-w-6xl mx-auto px-4 md:px-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
             <div className="flex items-center justify-center gap-2 py-1">
@@ -648,7 +657,7 @@ const VendorDirectory = () => {
       {/* ── CUISINE FILTER & CONTROLS ─────────────────────────────────────── */}
       <section className="max-w-6xl mx-auto px-4 md:px-6 pt-8 pb-4">
         {/* Category Pill Tabs */}
-        <div className="flex items-center gap-2.5 overflow-x-auto pb-3 scrollbar-none">
+        <div className="flex flex-wrap items-center gap-2.5 pb-2">
           {CATEGORIES.map(({ id, label, icon: Icon }) => {
             const isSelected = selectedCategory === id;
             return (
@@ -657,8 +666,8 @@ const VendorDirectory = () => {
                 onClick={() => setSelectedCategory(id)}
                 className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-display font-black text-xs md:text-sm uppercase tracking-wide whitespace-nowrap transition-all duration-150 cursor-pointer ${
                   isSelected
-                    ? 'bg-[#FA6131] text-white border-3 border-black dark:border-white shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#fff] -translate-x-0.5 -translate-y-0.5'
-                    : 'bg-white dark:bg-[#1C2230] text-black dark:text-white border-2 border-black dark:border-white shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#fff] hover:bg-[#2CD6EB] hover:text-black dark:hover:bg-[#2CD6EB] dark:hover:text-black active:translate-x-1 active:translate-y-1 active:shadow-none'
+                    ? 'bg-[#FA6131] text-white border-3 border-black dark:border-[#2E2E2E] shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#2A2A2A] -translate-x-0.5 -translate-y-0.5'
+                    : 'bg-white dark:bg-[#171717] text-black dark:text-white border-2 border-black dark:border-[#2E2E2E] shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#2A2A2A] hover:bg-[#2CD6EB] hover:text-black dark:hover:bg-[#2CD6EB] dark:hover:text-black active:translate-x-1 active:translate-y-1 active:shadow-none'
                 }`}
               >
                 <Icon size={16} className={`stroke-[2.5] ${isSelected ? 'text-white' : 'text-black dark:text-white'}`} />
@@ -669,9 +678,9 @@ const VendorDirectory = () => {
         </div>
 
         {/* Toolbar: Count, Sort, View Toggle */}
-        <div className="flex flex-wrap items-center justify-between gap-4 mt-6 pt-4 border-t-2 border-black/10 dark:border-white/10">
+        <div className="flex flex-wrap items-center justify-between gap-4 mt-6 pt-4 border-t-2 border-black/10 dark:border-[#262626]">
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-white dark:bg-[#1C2230] border-2 border-black dark:border-white rounded-lg shadow-[2px_2px_0px_0px_#000] dark:shadow-[2px_2px_0px_0px_#fff] text-xs font-display font-black text-gray-900 dark:text-gray-100">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-white dark:bg-[#171717] border-2 border-black dark:border-[#2E2E2E] rounded-lg shadow-[2px_2px_0px_0px_#000] dark:shadow-[2px_2px_0px_0px_#2A2A2A] text-xs font-display font-black text-gray-900 dark:text-gray-100">
               Showing <span className="text-[#FA6131]">{filteredAndSortedVendors.length}</span>{' '}
               {filteredAndSortedVendors.length === 1 ? 'bukka' : 'bukkas'}
               {debouncedSearch && (
@@ -690,7 +699,7 @@ const VendorDirectory = () => {
 
           <div className="flex items-center gap-3">
             {/* Sort selector */}
-            <div className="flex items-center gap-1.5 bg-white dark:bg-[#1C2230] border-2 border-black dark:border-white rounded-xl px-3 py-1.5 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#fff]">
+            <div className="flex items-center gap-1.5 bg-white dark:bg-[#171717] border-2 border-black dark:border-[#2E2E2E] rounded-xl px-3 py-1.5 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#2A2A2A]">
               <Filter size={13} className="text-black dark:text-white stroke-[2.5]" />
               <span className="text-[11px] font-display font-black uppercase text-gray-600 dark:text-gray-400">Sort:</span>
               <select
@@ -698,15 +707,15 @@ const VendorDirectory = () => {
                 onChange={(e) => setSortBy(e.target.value)}
                 className="bg-transparent text-black dark:text-white font-display font-bold text-xs focus:outline-none cursor-pointer"
               >
-                <option value="popular" className="bg-white dark:bg-[#1C2230] text-black dark:text-white">Most Popular 🔥</option>
-                <option value="rating" className="bg-white dark:bg-[#1C2230] text-black dark:text-white">Top Rated ⭐</option>
-                <option value="name" className="bg-white dark:bg-[#1C2230] text-black dark:text-white">Name (A-Z)</option>
-                <option value="fast" className="bg-white dark:bg-[#1C2230] text-black dark:text-white">Fastest Delivery ⚡</option>
+                <option value="popular" className="bg-white dark:bg-[#171717] text-black dark:text-white">Most Popular 🔥</option>
+                <option value="rating" className="bg-white dark:bg-[#171717] text-black dark:text-white">Top Rated ⭐</option>
+                <option value="name" className="bg-white dark:bg-[#171717] text-black dark:text-white">Name (A-Z)</option>
+                <option value="fast" className="bg-white dark:bg-[#171717] text-black dark:text-white">Fastest Delivery ⚡</option>
               </select>
             </div>
 
             {/* Grid / List view toggle */}
-            <div className="flex items-center bg-white dark:bg-[#1C2230] border-2 border-black dark:border-white rounded-xl p-1 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#fff]">
+            <div className="flex items-center bg-white dark:bg-[#171717] border-2 border-black dark:border-[#2E2E2E] rounded-xl p-1 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#2A2A2A]">
               <button
                 onClick={() => setViewMode('grid')}
                 className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
@@ -736,6 +745,7 @@ const VendorDirectory = () => {
 
       {/* ── RESULTS SECTION ───────────────────────────────────────────────── */}
       <section className="max-w-6xl mx-auto px-4 md:px-6 pb-20 pt-2 min-h-[40vh]">
+        <h2 className="sr-only">Available Food Vendors</h2>
         {/* Loading Skeletons */}
         {loading && (
           <div
@@ -753,7 +763,7 @@ const VendorDirectory = () => {
 
         {/* Error State */}
         {!loading && error && (
-          <div className="text-center py-16 bg-white dark:bg-[#1C2230] border-3 border-black dark:border-white rounded-3xl p-8 max-w-md mx-auto shadow-[6px_6px_0px_0px_#000] dark:shadow-[6px_6px_0px_0px_#fff]">
+          <div className="text-center py-16 bg-white dark:bg-[#171717] border-3 border-black dark:border-[#2E2E2E] rounded-3xl p-8 max-w-md mx-auto shadow-[6px_6px_0px_0px_#000] dark:shadow-[6px_6px_0px_0px_#2A2A2A]">
             <div className="w-14 h-14 bg-red-100 dark:bg-red-900/40 border-2 border-black rounded-2xl flex items-center justify-center mx-auto mb-4 text-red-600 dark:text-red-400 shadow-[2px_2px_0px_0px_#000]">
               <Frown size={28} />
             </div>
@@ -770,14 +780,14 @@ const VendorDirectory = () => {
 
         {/* Empty State */}
         {!loading && !error && filteredAndSortedVendors.length === 0 && (
-          <div className="text-center py-16 bg-white dark:bg-[#1C2230] border-3 border-black dark:border-white rounded-3xl p-8 max-w-lg mx-auto shadow-[6px_6px_0px_0px_#000] dark:shadow-[6px_6px_0px_0px_#fff]">
+          <div className="text-center py-16 bg-white dark:bg-[#171717] border-3 border-black dark:border-[#2E2E2E] rounded-3xl p-8 max-w-lg mx-auto shadow-[6px_6px_0px_0px_#000] dark:shadow-[6px_6px_0px_0px_#2A2A2A]">
             <div className="w-16 h-16 bg-[#FFE600] border-2 border-black rounded-2xl flex items-center justify-center mx-auto mb-4 text-black shadow-[2px_2px_0px_0px_#000]">
               <Search size={28} className="stroke-[2.5]" />
             </div>
             <h3 className="font-display font-black text-xl text-black dark:text-white mb-2">No Bukkas Found</h3>
             <p className="font-medium text-gray-700 dark:text-gray-300 text-xs max-w-sm mx-auto mb-6 leading-relaxed">
               {debouncedSearch
-                ? `No active campus vendors matched "${debouncedSearch}". Try another keyword like "Jollof", "Suya", or "Shawarma".`
+                ? `No active food vendors matched "${debouncedSearch}". Try another keyword like "Jollof", "Suya", or "Shawarma".`
                 : 'No food vendors currently match this category filter.'}
             </p>
             <button
@@ -824,26 +834,26 @@ const VendorDirectory = () => {
 
       {/* ── ONBOARD YOUR BUKKA BILLBOARD ──────────────────────────────────── */}
       <section className="max-w-6xl mx-auto px-4 md:px-6 pb-20">
-        <div className="relative rounded-3xl border-3 sm:border-4 border-black dark:border-white bg-[#FA6131] text-white p-6 sm:p-10 md:p-12 shadow-[4px_4px_0px_0px_#000] sm:shadow-[7px_7px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#2CD6EB] sm:dark:shadow-[7px_7px_0px_0px_#2CD6EB] overflow-hidden">
+        <div className="relative rounded-3xl border-3 sm:border-4 border-black dark:border-[#2E2E2E] bg-[#FA6131] text-white p-6 sm:p-10 md:p-12 shadow-[4px_4px_0px_0px_#000] sm:shadow-[7px_7px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#FFE600] sm:dark:shadow-[7px_7px_0px_0px_#FFE600] overflow-hidden">
           <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="space-y-3 text-center md:text-left max-w-xl">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#FFE600] text-black font-display font-black text-xs uppercase tracking-wider border-2 border-black shadow-[2px_2px_0px_0px_#000]">
-                <Flame size={14} className="stroke-[2.5]" /> Campus Food Merchants
+                <Flame size={14} className="stroke-[2.5]" /> For Food Businesses
               </span>
               <h2 className="text-3xl md:text-4xl font-display font-black text-white leading-tight">
-                Run a food spot on campus?
+                Run a food business?
               </h2>
               <p className="text-orange-100 text-sm md:text-base leading-relaxed font-medium">
-                Join Bukka AI to automate WhatsApp orders, eliminate fake bank transfer panic, and get smart acrylic QR codes on your dining tables.
+                Join Bukka AI to automate WhatsApp orders, eliminate fake bank transfer panic, and get your shareable store link and downloadable QR code.
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-3 shrink-0">
               <Link
-                to="/guide"
+                to="/onboard"
                 className="inline-flex items-center gap-2 bg-white hover:bg-[#FFE600] text-black px-7 py-3.5 rounded-xl font-display font-black text-sm uppercase tracking-wide border-3 border-black shadow-[4px_4px_0px_0px_#000] hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none transition-all group"
               >
-                <span>Onboard Your Bukka</span>
+                <span>Start Free Store</span>
                 <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform stroke-[3]" />
               </Link>
             </div>
@@ -870,7 +880,7 @@ const VendorDirectory = () => {
       )}
 
       {/* ── FLOATING AUNTIE CHIOMA CONCIERGE DOCK ──────────────────────────── */}
-      <aside aria-label="Auntie Chioma AI Concierge" className="fixed bottom-6 right-6 z-40">
+      <aside aria-label="Auntie Chioma AI Concierge" className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40">
         <a
           href={`https://wa.me/${GENERAL_WHATSAPP_NUMBER}?text=${encodeURIComponent(
             "Hello Auntie Chioma! I'm browsing the campus bukkas directory on Bukka AI. Can you help me find delicious food right now?"
@@ -888,7 +898,7 @@ const VendorDirectory = () => {
             <span className="absolute -top-1 -right-1 w-3 h-3 bg-[#FA6131] border-2 border-black rounded-full" />
           </div>
           <div className="text-left hidden sm:block">
-            <span className="block text-[10px] font-black tracking-widest text-black/70">HUNGRY ON CAMPUS?</span>
+            <span className="block text-[10px] font-black tracking-widest text-black/70">NEED FOOD FAST?</span>
             <span className="block font-black text-black">Chat with Auntie Chioma ⚡</span>
           </div>
           <span className="sm:hidden font-black">Chat AI ⚡</span>

@@ -1,22 +1,25 @@
 import React, { useEffect } from 'react';
 import { FileText, Mail, ArrowLeft, ShieldCheck, Store, ShoppingBag, Scale } from 'lucide-react';
+import { usePageMeta } from '../../hooks/usePageMeta';
 import { Link } from 'react-router-dom';
 
 const CONTACT_EMAIL = 'hello@bukkaai.com';
 
 export default function TermsOfService() {
+  usePageMeta({ title: 'Terms of Service | Bukka AI', description: 'Read the Bukka AI Terms of Service governing food ordering and vendor storefronts in Nigeria.', canonicalPath: '/terms' });
+
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#FAF7EE] dark:bg-[#11141D] py-12 px-4 md:px-8 font-sans text-gray-900 dark:text-gray-100 transition-colors">
+    <div className="min-h-screen bg-[#FAF7EE] dark:bg-[#0D0D0D] py-12 px-4 md:px-8 font-sans text-gray-900 dark:text-gray-100 transition-colors">
       <div className="max-w-4xl mx-auto space-y-8">
         {/* Top Navigation */}
         <div className="flex flex-wrap items-center justify-between gap-4">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border-2 border-black dark:border-white bg-white dark:bg-[#1C2230] text-sm font-display font-extrabold text-black dark:text-white shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#fff] hover:translate-x-0.5 hover:translate-y-0.5 transition-all"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border-2 border-black dark:border-[#2E2E2E] bg-white dark:bg-[#171717] text-sm font-display font-extrabold text-black dark:text-white shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#2A2A2A] hover:translate-x-0.5 hover:translate-y-0.5 transition-all"
           >
             <ArrowLeft size={16} />
             Back to Home
@@ -24,7 +27,7 @@ export default function TermsOfService() {
 
           <Link
             to="/privacy"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border-2 border-black dark:border-white bg-[#25D366] text-sm font-display font-extrabold text-black shadow-[3px_3px_0px_0px_#000] hover:translate-x-0.5 hover:translate-y-0.5 transition-all"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border-2 border-black dark:border-[#2E2E2E] bg-[#25D366] text-sm font-display font-extrabold text-black shadow-[3px_3px_0px_0px_#000] hover:translate-x-0.5 hover:translate-y-0.5 transition-all"
           >
             <ShieldCheck size={16} />
             Read Privacy Policy
@@ -32,7 +35,7 @@ export default function TermsOfService() {
         </div>
 
         {/* Hero Banner */}
-        <div className="rounded-3xl border-3 border-black dark:border-white bg-[#FFE600] p-8 md:p-10 text-black shadow-[6px_6px_0px_0px_#000] dark:shadow-[6px_6px_0px_0px_#fff] flex flex-col md:flex-row items-start md:items-center gap-6">
+        <div className="rounded-3xl border-3 border-black dark:border-[#2E2E2E] bg-[#FFE600] p-8 md:p-10 text-black shadow-[6px_6px_0px_0px_#000] dark:shadow-[6px_6px_0px_0px_#2A2A2A] flex flex-col md:flex-row items-start md:items-center gap-6">
           <div className="bg-white p-4 rounded-2xl border-2 border-black shadow-[3px_3px_0px_0px_#000] flex-shrink-0">
             <FileText className="w-10 h-10 text-black" />
           </div>
@@ -53,7 +56,7 @@ export default function TermsOfService() {
         </div>
 
         {/* Terms Body */}
-        <div className="rounded-3xl border-3 border-black dark:border-white bg-white dark:bg-[#1C2230] p-7 md:p-11 shadow-[6px_6px_0px_0px_#000] dark:shadow-[6px_6px_0px_0px_#fff] space-y-8 leading-relaxed text-gray-800 dark:text-gray-200">
+        <div className="rounded-3xl border-3 border-black dark:border-[#2E2E2E] bg-white dark:bg-[#171717] p-7 md:p-11 shadow-[6px_6px_0px_0px_#000] dark:shadow-[6px_6px_0px_0px_#2A2A2A] space-y-8 leading-relaxed text-gray-800 dark:text-gray-200">
           <p className="text-base md:text-lg font-medium">
             Welcome to <strong>Bukka AI</strong>. By accessing our website, interacting with our WhatsApp ordering assistant (&quot;Auntie Chioma&quot;), placing an order, or registering as a food vendor, you agree to be bound by these Terms of Service and our{' '}
             <Link to="/privacy" className="underline font-bold text-[#FA6131]">
@@ -63,7 +66,7 @@ export default function TermsOfService() {
           </p>
 
           {/* 1. Platform Role */}
-          <section className="pt-6 border-t-2 border-black/10 dark:border-white/15 space-y-3">
+          <section className="pt-6 border-t-2 border-black/10 dark:border-[#262626] space-y-3">
             <h2 className="text-xl md:text-2xl font-display font-black text-black dark:text-white">
               1. Platform Role (Technology Intermediary)
             </h2>
@@ -76,7 +79,7 @@ export default function TermsOfService() {
           </section>
 
           {/* 2. Customer Ordering, Fees & Payments */}
-          <section className="pt-6 border-t-2 border-black/10 dark:border-white/15 space-y-4">
+          <section className="pt-6 border-t-2 border-black/10 dark:border-[#262626] space-y-4">
             <h2 className="text-xl md:text-2xl font-display font-black text-black dark:text-white flex items-center gap-2">
               <ShoppingBag className="w-5 h-5 text-[#FA6131]" />
               2. Customer Ordering, Fees &amp; Payments
@@ -98,7 +101,7 @@ export default function TermsOfService() {
           </section>
 
           {/* 3. Cancellations, Refunds & Disputes */}
-          <section className="pt-6 border-t-2 border-black/10 dark:border-white/15 space-y-3">
+          <section className="pt-6 border-t-2 border-black/10 dark:border-[#262626] space-y-3">
             <h2 className="text-xl md:text-2xl font-display font-black text-black dark:text-white">
               3. Cancellations, Refunds &amp; Order Issues
             </h2>
@@ -120,7 +123,7 @@ export default function TermsOfService() {
           </section>
 
           {/* 4. Vendor Terms & Compliance */}
-          <section className="pt-6 border-t-2 border-black/10 dark:border-white/15 space-y-4">
+          <section className="pt-6 border-t-2 border-black/10 dark:border-[#262626] space-y-4">
             <h2 className="text-xl md:text-2xl font-display font-black text-black dark:text-white flex items-center gap-2">
               <Store className="w-5 h-5 text-[#25D366]" />
               4. Vendor Responsibilities &amp; Payouts
@@ -143,7 +146,7 @@ export default function TermsOfService() {
           </section>
 
           {/* 5. Acceptable Use & Suspension */}
-          <section className="pt-6 border-t-2 border-black/10 dark:border-white/15 space-y-3">
+          <section className="pt-6 border-t-2 border-black/10 dark:border-[#262626] space-y-3">
             <h2 className="text-xl md:text-2xl font-display font-black text-black dark:text-white">
               5. Prohibited Conduct
             </h2>
@@ -159,7 +162,7 @@ export default function TermsOfService() {
           </section>
 
           {/* 6. Intellectual Property & Disclaimers */}
-          <section className="pt-6 border-t-2 border-black/10 dark:border-white/15 space-y-3">
+          <section className="pt-6 border-t-2 border-black/10 dark:border-[#262626] space-y-3">
             <h2 className="text-xl md:text-2xl font-display font-black text-black dark:text-white">
               6. Intellectual Property &amp; Limitation of Liability
             </h2>
@@ -172,7 +175,7 @@ export default function TermsOfService() {
           </section>
 
           {/* 7. Governing Law & Contact */}
-          <section className="pt-6 border-t-2 border-black/10 dark:border-white/15 space-y-4">
+          <section className="pt-6 border-t-2 border-black/10 dark:border-[#262626] space-y-4">
             <h2 className="text-xl md:text-2xl font-display font-black text-black dark:text-white flex items-center gap-2">
               <Scale className="w-5 h-5 text-[#2CD6EB]" />
               7. Governing Law, Updates &amp; Contact
@@ -180,7 +183,7 @@ export default function TermsOfService() {
             <p>
               These Terms are governed by the laws of the <strong>Federal Republic of Nigeria</strong>. We may update these Terms periodically; continued use of Bukka AI after updates are posted constitutes acceptance of the revised Terms.
             </p>
-            <div className="inline-flex items-center gap-3 bg-[#FAF7EE] dark:bg-[#11141D] border-2 border-black dark:border-white p-4 rounded-xl shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#fff]">
+            <div className="inline-flex items-center gap-3 bg-[#FAF7EE] dark:bg-[#0D0D0D] border-2 border-black dark:border-[#2E2E2E] p-4 rounded-xl shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#2A2A2A]">
               <Mail className="w-5 h-5 text-[#FA6131] flex-shrink-0" />
               <div className="text-sm">
                 <p className="text-xs font-display font-bold uppercase tracking-wider text-gray-600 dark:text-gray-400">

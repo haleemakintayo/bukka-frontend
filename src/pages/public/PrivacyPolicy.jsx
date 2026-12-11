@@ -1,11 +1,14 @@
 import React, { useEffect } from 'react';
 import { ShieldCheck, Mail, ArrowLeft, Trash2, Lock, FileText } from 'lucide-react';
+import { usePageMeta } from '../../hooks/usePageMeta';
 import { Link, useLocation } from 'react-router-dom';
 
 const CONTACT_EMAIL = 'hello@bukkaai.com';
 
 export default function PrivacyPolicy() {
   const { hash } = useLocation();
+
+  usePageMeta({ title: 'Privacy Policy | Bukka AI', description: 'Read the Bukka AI Privacy Policy and NDPA data protection disclosures for food vendors and customers.', canonicalPath: '/privacy' });
 
   useEffect(() => {
     if (hash) {
@@ -22,13 +25,13 @@ export default function PrivacyPolicy() {
   }, [hash]);
 
   return (
-    <div className="min-h-screen bg-[#FAF7EE] dark:bg-[#11141D] py-12 px-4 md:px-8 font-sans text-gray-900 dark:text-gray-100 transition-colors">
+    <div className="min-h-screen bg-[#FAF7EE] dark:bg-[#0D0D0D] py-12 px-4 md:px-8 font-sans text-gray-900 dark:text-gray-100 transition-colors">
       <div className="max-w-4xl mx-auto space-y-8">
         {/* Top Navigation */}
         <div className="flex flex-wrap items-center justify-between gap-4">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border-2 border-black dark:border-white bg-white dark:bg-[#1C2230] text-sm font-display font-extrabold text-black dark:text-white shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#fff] hover:translate-x-0.5 hover:translate-y-0.5 transition-all"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border-2 border-black dark:border-[#2E2E2E] bg-white dark:bg-[#171717] text-sm font-display font-extrabold text-black dark:text-white shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#2A2A2A] hover:translate-x-0.5 hover:translate-y-0.5 transition-all"
           >
             <ArrowLeft size={16} />
             Back to Home
@@ -36,7 +39,7 @@ export default function PrivacyPolicy() {
 
           <Link
             to="/terms"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border-2 border-black dark:border-white bg-[#FFE600] text-sm font-display font-extrabold text-black shadow-[3px_3px_0px_0px_#000] hover:translate-x-0.5 hover:translate-y-0.5 transition-all"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border-2 border-black dark:border-[#2E2E2E] bg-[#FFE600] text-sm font-display font-extrabold text-black shadow-[3px_3px_0px_0px_#000] hover:translate-x-0.5 hover:translate-y-0.5 transition-all"
           >
             <FileText size={16} />
             Read Terms of Service
@@ -44,7 +47,7 @@ export default function PrivacyPolicy() {
         </div>
 
         {/* Hero Banner */}
-        <div className="rounded-3xl border-3 border-black dark:border-white bg-[#25D366] p-8 md:p-10 text-black shadow-[6px_6px_0px_0px_#000] dark:shadow-[6px_6px_0px_0px_#fff] flex flex-col md:flex-row items-start md:items-center gap-6">
+        <div className="rounded-3xl border-3 border-black dark:border-[#2E2E2E] bg-[#25D366] p-8 md:p-10 text-black shadow-[6px_6px_0px_0px_#000] dark:shadow-[6px_6px_0px_0px_#2A2A2A] flex flex-col md:flex-row items-start md:items-center gap-6">
           <div className="bg-white p-4 rounded-2xl border-2 border-black shadow-[3px_3px_0px_0px_#000] flex-shrink-0">
             <ShieldCheck className="w-10 h-10 text-black" />
           </div>
@@ -65,20 +68,20 @@ export default function PrivacyPolicy() {
         </div>
 
         {/* Policy Body */}
-        <div className="rounded-3xl border-3 border-black dark:border-white bg-white dark:bg-[#1C2230] p-7 md:p-11 shadow-[6px_6px_0px_0px_#000] dark:shadow-[6px_6px_0px_0px_#fff] space-y-8 leading-relaxed text-gray-800 dark:text-gray-200">
+        <div className="rounded-3xl border-3 border-black dark:border-[#2E2E2E] bg-white dark:bg-[#171717] p-7 md:p-11 shadow-[6px_6px_0px_0px_#000] dark:shadow-[6px_6px_0px_0px_#2A2A2A] space-y-8 leading-relaxed text-gray-800 dark:text-gray-200">
           <p className="text-base md:text-lg font-medium">
             Bukka AI (&quot;we,&quot; &quot;our,&quot; or &quot;us&quot;) provides conversational AI ordering assistance, online storefront menus, and merchant order-management tools (&quot;Services&quot;). This Privacy Policy applies to customers placing food orders via our website or WhatsApp integration, as well as food vendors operating stores on our platform, in compliance with the <strong>Nigeria Data Protection Act (NDPA)</strong>.
           </p>
 
           {/* 1. Data Controller & Contact */}
-          <section className="pt-6 border-t-2 border-black/10 dark:border-white/15 space-y-4">
+          <section className="pt-6 border-t-2 border-black/10 dark:border-[#262626] space-y-4">
             <h2 className="text-xl md:text-2xl font-display font-black text-black dark:text-white">
               1. Who We Are &amp; How to Contact Us
             </h2>
             <p>
               Bukka AI acts as a Data Controller for registered vendor accounts and website operations, and processes customer order and messaging data to connect customers with their chosen food vendors.
             </p>
-            <div className="inline-flex items-center gap-3 bg-[#FAF7EE] dark:bg-[#11141D] border-2 border-black dark:border-white p-4 rounded-xl shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#fff]">
+            <div className="inline-flex items-center gap-3 bg-[#FAF7EE] dark:bg-[#0D0D0D] border-2 border-black dark:border-[#2E2E2E] p-4 rounded-xl shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#2A2A2A]">
               <Mail className="w-5 h-5 text-[#FA6131] flex-shrink-0" />
               <div className="text-sm">
                 <p className="text-xs font-display font-bold uppercase tracking-wider text-gray-600 dark:text-gray-400">
@@ -95,14 +98,14 @@ export default function PrivacyPolicy() {
           </section>
 
           {/* 2. Information We Collect */}
-          <section className="pt-6 border-t-2 border-black/10 dark:border-white/15 space-y-4">
+          <section className="pt-6 border-t-2 border-black/10 dark:border-[#262626] space-y-4">
             <h2 className="text-xl md:text-2xl font-display font-black text-black dark:text-white">
               2. Information We Collect
             </h2>
             <p>We collect only the information required to process food orders, route payments, and operate vendor storefronts:</p>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="bg-[#FAF7EE] dark:bg-[#11141D] p-5 rounded-2xl border-2 border-black dark:border-white">
+              <div className="bg-[#FAF7EE] dark:bg-[#0D0D0D] p-5 rounded-2xl border-2 border-black dark:border-[#2E2E2E]">
                 <h3 className="font-display font-black text-black dark:text-white text-base mb-1.5">
                   Customer Order &amp; Contact Data
                 </h3>
@@ -111,7 +114,7 @@ export default function PrivacyPolicy() {
                 </p>
               </div>
 
-              <div className="bg-[#FAF7EE] dark:bg-[#11141D] p-5 rounded-2xl border-2 border-black dark:border-white">
+              <div className="bg-[#FAF7EE] dark:bg-[#0D0D0D] p-5 rounded-2xl border-2 border-black dark:border-[#2E2E2E]">
                 <h3 className="font-display font-black text-black dark:text-white text-base mb-1.5">
                   Conversation &amp; Session Records
                 </h3>
@@ -120,16 +123,16 @@ export default function PrivacyPolicy() {
                 </p>
               </div>
 
-              <div className="bg-[#FAF7EE] dark:bg-[#11141D] p-5 rounded-2xl border-2 border-black dark:border-white">
+              <div className="bg-[#FAF7EE] dark:bg-[#0D0D0D] p-5 rounded-2xl border-2 border-black dark:border-[#2E2E2E]">
                 <h3 className="font-display font-black text-black dark:text-white text-base mb-1.5">
                   Payment Transaction Metadata
                 </h3>
                 <p className="text-sm">
-                  Payment references, checkout IDs, amounts, and confirmation status (e.g., pending, paid, or failed). <strong>We never collect or store your card numbers, CVV, or bank PINs</strong>—card and transfer payments are handled directly by our licensed payment partners.
+                  Payment references, checkout IDs, amounts, and confirmation status (e.g., pending, paid, or failed). <strong>We never collect or store your card numbers, CVV, or bank PINs</strong>, card and transfer payments are handled directly by our licensed payment partners.
                 </p>
               </div>
 
-              <div className="bg-[#FAF7EE] dark:bg-[#11141D] p-5 rounded-2xl border-2 border-black dark:border-white">
+              <div className="bg-[#FAF7EE] dark:bg-[#0D0D0D] p-5 rounded-2xl border-2 border-black dark:border-[#2E2E2E]">
                 <h3 className="font-display font-black text-black dark:text-white text-base mb-1.5">
                   Vendor &amp; Essential Technical Data
                 </h3>
@@ -141,7 +144,7 @@ export default function PrivacyPolicy() {
           </section>
 
           {/* 3. How We Use Your Information */}
-          <section className="pt-6 border-t-2 border-black/10 dark:border-white/15 space-y-3">
+          <section className="pt-6 border-t-2 border-black/10 dark:border-[#262626] space-y-3">
             <h2 className="text-xl md:text-2xl font-display font-black text-black dark:text-white">
               3. How We Use Your Information
             </h2>
@@ -166,7 +169,7 @@ export default function PrivacyPolicy() {
           </section>
 
           {/* 4. Lawful Basis Under NDPA */}
-          <section className="pt-6 border-t-2 border-black/10 dark:border-white/15 space-y-3">
+          <section className="pt-6 border-t-2 border-black/10 dark:border-[#262626] space-y-3">
             <h2 className="text-xl md:text-2xl font-display font-black text-black dark:text-white">
               4. Lawful Basis for Processing (NDPA)
             </h2>
@@ -180,7 +183,7 @@ export default function PrivacyPolicy() {
           </section>
 
           {/* 5. How We Share Information */}
-          <section className="pt-6 border-t-2 border-black/10 dark:border-white/15 space-y-3">
+          <section className="pt-6 border-t-2 border-black/10 dark:border-[#262626] space-y-3">
             <h2 className="text-xl md:text-2xl font-display font-black text-black dark:text-white">
               5. How We Share Information
             </h2>
@@ -208,7 +211,7 @@ export default function PrivacyPolicy() {
           </section>
 
           {/* 6. Data Retention & Security */}
-          <section className="pt-6 border-t-2 border-black/10 dark:border-white/15 space-y-3">
+          <section className="pt-6 border-t-2 border-black/10 dark:border-[#262626] space-y-3">
             <h2 className="text-xl md:text-2xl font-display font-black text-black dark:text-white flex items-center gap-2">
               <Lock className="w-5 h-5 text-[#2CD6EB]" />
               6. Data Retention &amp; Security
@@ -219,7 +222,7 @@ export default function PrivacyPolicy() {
           </section>
 
           {/* 7. Your Rights Under the NDPA */}
-          <section className="pt-6 border-t-2 border-black/10 dark:border-white/15 space-y-3">
+          <section className="pt-6 border-t-2 border-black/10 dark:border-[#262626] space-y-3">
             <h2 className="text-xl md:text-2xl font-display font-black text-black dark:text-white">
               7. Your Privacy Rights
             </h2>
@@ -236,9 +239,9 @@ export default function PrivacyPolicy() {
           {/* 8. User Data Deletion Instructions (#data-deletion) */}
           <section
             id="data-deletion"
-            className="scroll-mt-28 pt-6 border-t-2 border-black/10 dark:border-white/15"
+            className="scroll-mt-28 pt-6 border-t-2 border-black/10 dark:border-[#262626]"
           >
-            <div className="rounded-2xl border-3 border-black dark:border-white bg-[#FEF08A] dark:bg-[#11141D] p-6 md:p-8 text-black dark:text-white shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#FFE600] space-y-4">
+            <div className="rounded-2xl border-3 border-black dark:border-[#2E2E2E] bg-[#FEF08A] dark:bg-[#0D0D0D] p-6 md:p-8 text-black dark:text-white shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#FFE600] space-y-4">
               <div className="flex items-center gap-3">
                 <div className="p-2.5 rounded-xl bg-[#FA6131] text-white border-2 border-black">
                   <Trash2 className="w-5 h-5" />
@@ -272,7 +275,7 @@ export default function PrivacyPolicy() {
           </section>
 
           {/* 9. Changes */}
-          <section className="pt-6 border-t-2 border-black/10 dark:border-white/15 space-y-2">
+          <section className="pt-6 border-t-2 border-black/10 dark:border-[#262626] space-y-2">
             <h2 className="text-xl md:text-2xl font-display font-black text-black dark:text-white">
               9. Updates to This Policy
             </h2>
