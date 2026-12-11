@@ -1,6 +1,8 @@
-# Allow all search engines and AI web crawlers
+# Allow search engines and AI crawlers on public pages
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /vendor
 
 # OpenAI ChatGPT Browsing & Indexing Bots
 User-agent: GPTBot
