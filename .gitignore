@@ -24,3 +24,4 @@ dist-ssr
 *.sw?
 implementation_plan.md
 POSTMAN_VENDOR_PLAYBOOK.md
+.agents/skills/bukka-ai-growth-audit/references/
