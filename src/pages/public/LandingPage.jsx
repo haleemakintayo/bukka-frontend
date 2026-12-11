@@ -31,6 +31,7 @@ import {
   buildSupportWhatsAppUrl,
 } from '../../config/constants';
 import { usePageMeta } from '../../hooks/usePageMeta';
+import { trackEvent } from '../../utils/analytics';
 
 const DEMO_WA_URL = buildBotWhatsAppUrl(
   'Hi Auntie Chioma, I want to see Bukka AI in action!'
@@ -320,6 +321,7 @@ const LandingPage = () => {
                 <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
                   <Link
                     to="/onboard"
+                    onClick={() => trackEvent('hero_start_store_click')}
                     className="inline-flex items-center justify-center gap-2.5 font-display font-extrabold text-base sm:text-lg uppercase tracking-wide bg-[#FA6131] hover:bg-[#ff7244] text-white px-6 py-3.5 sm:px-8 rounded-xl border-2 sm:border-3 border-black shadow-[3px_3px_0px_0px_#000] sm:shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#FFE600] hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none transition-all cursor-pointer"
                   >
                     <span>Start Your Free Store</span>
@@ -329,6 +331,7 @@ const LandingPage = () => {
                     href={DEMO_WA_URL}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() => trackEvent('hero_whatsapp_demo_click')}
                     className="inline-flex items-center justify-center gap-2 font-display font-bold text-base sm:text-lg text-black dark:text-[#FAFAFA] bg-white dark:bg-[#171717] hover:bg-gray-100 dark:hover:bg-[#222222] px-6 py-3.5 sm:px-7 rounded-xl border-2 sm:border-3 border-black dark:border-[#333333] shadow-[3px_3px_0px_0px_#000] sm:shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#2A2A2A] hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none transition-all cursor-pointer"
                   >
                     <MessageCircle size={19} className="text-[#25D366] stroke-[2.5]" />
@@ -626,6 +629,7 @@ const LandingPage = () => {
                 <div className="pt-2">
                   <Link
                     to="/onboard"
+                    onClick={() => trackEvent('pricing_start_store_click')}
                     className="w-full sm:w-auto inline-flex items-center justify-center gap-2 font-display font-extrabold text-base uppercase tracking-wide bg-[#FA6131] hover:bg-[#ff7244] text-white px-7 py-3.5 rounded-xl border-2 border-black shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#FFE600] hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none transition-all"
                   >
                     <span>Start Your Free Store</span>

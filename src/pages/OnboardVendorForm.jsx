@@ -13,6 +13,7 @@ import { adminService } from '../services/adminService';
 import { getApiErrorMessage, resolveAssetUrl } from '../services/api';
 import { buildBotWhatsAppUrl } from '../config/constants';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { trackEvent } from '../utils/analytics';
 import BankAccountSelector from '../components/vendor/BankAccountSelector';
 
 const AREA_PRESETS = [
@@ -262,6 +263,10 @@ const OnboardVendorForm = () => {
 
   const handleNextStep = () => {
     if (!validateCurrentStep()) return;
+    trackEvent('onboard_step_complete', {
+      step: currentStep + 1,
+      step_id: STEPS[currentStep].id,
+    });
     setError(null);
     setCurrentStep((prev) => Math.min(prev + 1, STEPS.length - 1));
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -315,6 +320,10 @@ const OnboardVendorForm = () => {
         whatsapp_number: cleanPhone,
         slug: res.slug || slug || slugify(businessName),
         pin: pin.trim(),
+      });
+      trackEvent('onboard_submitted', {
+        skip_bank: skipBankSetup,
+        menu_count: payload.menu_items.length,
       });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
@@ -420,6 +429,7 @@ const OnboardVendorForm = () => {
               href={waLinkUrl}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackEvent('whatsapp_link_tap')}
               className="w-full flex items-center justify-center gap-2.5 py-4 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-black font-display font-black text-base uppercase tracking-wide border-2 border-black shadow-[4px_4px_0px_0px_#000] hover:translate-x-0.5 hover:translate-y-0.5 transition-all"
             >
               <MessageCircle size={20} className="stroke-[2.5]" />
