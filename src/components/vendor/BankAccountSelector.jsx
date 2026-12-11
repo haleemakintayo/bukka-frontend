@@ -170,9 +170,9 @@ const BankAccountSelector = ({
     <div className="space-y-4">
       {/* Searchable Bank Selector */}
       <div className="space-y-1.5" ref={dropdownRef}>
-        <label className="text-xs font-semibold uppercase tracking-wider text-gray-300 flex items-center gap-1.5">
-          <Building2 size={13} className="text-emerald-400" />
-          Select Bank <span className="text-[#FA6131]">*</span>
+        <label className="font-display text-xs font-bold uppercase tracking-wider text-gray-800 dark:text-[#E5E5E5] flex items-center gap-1.5">
+          <Building2 size={14} className="text-[#128C7E] dark:text-[#25D366]" />
+          <span>Select Bank</span> <span className="text-[#FA6131]">*</span>
         </label>
 
         <div className="relative">
@@ -180,51 +180,52 @@ const BankAccountSelector = ({
             type="button"
             disabled={disabled || loadingBanks}
             onClick={() => setDropdownOpen((o) => !o)}
-            className="w-full bg-[#0f1118] border border-white/15 hover:border-white/25 rounded-xl px-3.5 py-3 text-left text-sm font-semibold text-white flex items-center justify-between gap-2 focus:outline-none focus:border-[#FA6131] transition-colors disabled:opacity-50 cursor-pointer"
+            className="w-full bg-[#FAF7EE] dark:bg-[#111111] border-2 border-black/80 dark:border-[#333333] hover:border-black dark:hover:border-[#525252] rounded-xl px-4 py-3 text-left text-base font-semibold text-gray-950 dark:text-[#FAFAFA] flex items-center justify-between gap-2 focus:outline-none focus:border-[#FA6131] focus:ring-3 focus:ring-[#FA6131]/20 transition-colors disabled:opacity-50 cursor-pointer"
           >
-            <span className={selectedBank ? 'text-white truncate' : 'text-gray-500'}>
+            <span className={selectedBank ? 'text-gray-950 dark:text-[#FAFAFA] truncate' : 'text-gray-500 dark:text-[#737373]'}>
               {loadingBanks
                 ? 'Loading Nigerian banks...'
                 : selectedBank
                 ? selectedBank.name
-                : 'Search & select your bank (e.g. OPay, GTBank, Kuda)...'}
+                : 'Search & select your bank (OPay, GTBank, Kuda)...'}
             </span>
             {loadingBanks ? (
-              <Loader2 size={15} className="animate-spin text-gray-400 shrink-0" />
+              <Loader2 size={16} className="animate-spin text-gray-500 dark:text-[#8A8A8A] shrink-0" />
             ) : (
               <ChevronDown
-                size={16}
-                className={`text-gray-400 shrink-0 transition-transform ${dropdownOpen ? 'rotate-180' : ''}`}
+                size={17}
+                className={`text-gray-600 dark:text-[#8A8A8A] shrink-0 transition-transform ${dropdownOpen ? 'rotate-180' : ''}`}
               />
             )}
           </button>
 
           {dropdownOpen && !loadingBanks && (
-            <div className="absolute left-0 right-0 mt-1.5 z-40 bg-[#171B26] border border-white/15 rounded-xl shadow-[0_16px_40px_rgba(0,0,0,0.6)] overflow-hidden">
-              <div className="p-2 border-b border-white/10 flex items-center gap-2 bg-[#0f1118]">
-                <Search size={14} className="text-gray-400 shrink-0 ml-1" />
+            <div className="absolute left-0 right-0 mt-1.5 z-40 bg-white dark:bg-[#171717] border-2 border-black dark:border-[#333333] rounded-xl shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#000] overflow-hidden">
+              <div className="p-2.5 border-b-2 border-black/10 dark:border-[#262626] flex items-center gap-2 bg-[#FAF7EE] dark:bg-[#111111]">
+                <Search size={15} className="text-gray-500 dark:text-[#8A8A8A] shrink-0 ml-1" />
                 <input
                   type="text"
                   autoFocus
                   value={bankQuery}
                   onChange={(e) => setBankQuery(e.target.value)}
                   placeholder="Type bank name (OPay, GTBank, PalmPay, Access...)"
-                  className="w-full bg-transparent text-xs text-white placeholder:text-gray-500 focus:outline-none py-1"
+                  className="w-full bg-transparent text-sm text-gray-950 dark:text-[#FAFAFA] placeholder:text-gray-500 dark:placeholder:text-[#737373] focus:outline-none py-1"
                 />
                 {bankQuery && (
                   <button
                     type="button"
                     onClick={() => setBankQuery('')}
-                    className="text-gray-500 hover:text-white p-0.5 cursor-pointer"
+                    aria-label="Clear bank search"
+                    className="text-gray-500 hover:text-black dark:hover:text-white p-1 cursor-pointer"
                   >
-                    <X size={13} />
+                    <X size={14} />
                   </button>
                 )}
               </div>
 
-              <div className="max-h-56 overflow-y-auto divide-y divide-white/5">
+              <div className="max-h-56 overflow-y-auto divide-y divide-black/10 dark:divide-[#262626]">
                 {filteredBanks.length === 0 ? (
-                  <p className="px-3.5 py-4 text-xs text-gray-500 text-center">
+                  <p className="px-3.5 py-4 text-xs font-medium text-gray-600 dark:text-[#8A8A8A] text-center">
                     No banks match &ldquo;{bankQuery}&rdquo;
                   </p>
                 ) : (
@@ -235,14 +236,14 @@ const BankAccountSelector = ({
                         key={`${bank.code}-${bank.name}`}
                         type="button"
                         onClick={() => handleSelectBank(bank)}
-                        className={`w-full px-3.5 py-2.5 text-left text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer ${
+                        className={`w-full px-4 py-2.5 text-left text-sm font-semibold flex items-center justify-between transition-colors cursor-pointer ${
                           isSelected
-                            ? 'bg-[#FA6131]/15 text-white'
-                            : 'text-gray-300 hover:bg-white/5 hover:text-white'
+                            ? 'bg-[#FFE600] text-black font-bold'
+                            : 'text-gray-800 dark:text-[#E5E5E5] hover:bg-[#FAF7EE] dark:hover:bg-[#222222]'
                         }`}
                       >
                         <span className="truncate">{bank.name}</span>
-                        {isSelected && <CheckCircle2 size={14} className="text-[#FA6131] shrink-0" />}
+                        {isSelected && <CheckCircle2 size={15} className="text-black shrink-0" />}
                       </button>
                     );
                   })
@@ -256,10 +257,10 @@ const BankAccountSelector = ({
       {/* 10-Digit NUBAN Account Number */}
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
-          <label className="text-xs font-semibold uppercase tracking-wider text-gray-300">
+          <label className="font-display text-xs font-bold uppercase tracking-wider text-gray-800 dark:text-[#E5E5E5]">
             10-Digit Account Number (NUBAN) <span className="text-[#FA6131]">*</span>
           </label>
-          <span className="text-[11px] font-mono text-gray-500">
+          <span className="text-xs font-mono font-bold text-gray-600 dark:text-[#8A8A8A]">
             {accountNumber.length}/10
           </span>
         </div>
@@ -271,29 +272,29 @@ const BankAccountSelector = ({
           value={accountNumber}
           onChange={handleAccountNumberChange}
           placeholder="0123456789"
-          className="w-full bg-[#0f1118] border border-white/15 rounded-xl px-4 py-3 text-base font-bold tabular-nums tracking-wider text-white placeholder:text-gray-600 focus:outline-none focus:border-[#FA6131] transition-colors disabled:opacity-50"
+          className="w-full bg-[#FAF7EE] dark:bg-[#111111] border-2 border-black/80 dark:border-[#333333] rounded-xl px-4 py-3 text-base font-bold tabular-nums tracking-wider text-gray-950 dark:text-[#FAFAFA] placeholder:text-gray-500 dark:placeholder:text-[#737373] focus:outline-none focus:border-[#FA6131] focus:ring-3 focus:ring-[#FA6131]/20 transition-colors disabled:opacity-50"
         />
       </div>
 
       {/* Live Verification Status Card */}
       {resolving && (
-        <div className="flex items-center gap-2.5 bg-[#0f1118] border border-white/10 rounded-xl px-4 py-3 text-xs text-gray-300">
+        <div className="flex items-center gap-2.5 bg-[#FAF7EE] dark:bg-[#111111] border-2 border-black/20 dark:border-[#2E2E2E] rounded-xl px-4 py-3 text-xs font-semibold text-gray-700 dark:text-[#B5B5B5]">
           <Loader2 size={15} className="animate-spin text-[#2CD6EB] shrink-0" />
           <span>Verifying account holder name with Bachs...</span>
         </div>
       )}
 
       {!resolving && verified && accountName && (
-        <div className="flex items-center justify-between gap-3 bg-emerald-500/10 border border-emerald-500/25 rounded-xl px-4 py-3">
+        <div className="flex items-center justify-between gap-3 bg-[#BBF7D0] dark:bg-[#14261B] border-2 border-black dark:border-[#25D366]/60 rounded-xl px-4 py-3">
           <div className="min-w-0">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1">
-              <CheckCircle2 size={12} />
+            <p className="text-[11px] font-display font-black uppercase tracking-wider text-black dark:text-[#25D366] flex items-center gap-1">
+              <CheckCircle2 size={13} />
               Verified Account Holder
             </p>
-            <p className="text-sm font-bold text-white truncate mt-0.5">{accountName}</p>
+            <p className="text-sm font-display font-black text-black dark:text-[#FAFAFA] truncate mt-0.5">{accountName}</p>
           </div>
-          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 shrink-0">
-            Live Match
+          <span className="text-[11px] font-display font-black uppercase px-2.5 py-0.5 rounded-md border-2 border-black bg-[#25D366] text-black shrink-0">
+            Matched
           </span>
         </div>
       )}
@@ -301,17 +302,17 @@ const BankAccountSelector = ({
       {!resolving && resolveError && (
         <div
           role="alert"
-          className="flex items-start justify-between gap-3 bg-red-500/10 border border-red-500/25 text-red-300 rounded-xl px-4 py-3 text-xs"
+          className="flex items-start justify-between gap-3 bg-red-50 dark:bg-[#261414] border-2 border-red-600/40 dark:border-red-500/40 text-red-800 dark:text-red-200 rounded-xl px-4 py-3 text-xs font-medium"
         >
           <div className="flex items-start gap-2">
-            <AlertCircle size={15} className="text-red-400 shrink-0 mt-0.5" />
+            <AlertCircle size={15} className="text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
             <span>{resolveError}</span>
           </div>
           {accountNumber.length === 10 && bankCode && (
             <button
               type="button"
               onClick={() => runResolve(accountNumber, bankCode, selectedBank?.name || '')}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-white font-semibold shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-black text-white font-display font-bold shrink-0 cursor-pointer"
             >
               <RefreshCw size={12} />
               Retry
