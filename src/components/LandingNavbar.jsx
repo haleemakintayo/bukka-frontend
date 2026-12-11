@@ -48,14 +48,18 @@ const LandingNavbar = () => {
         <div className="flex justify-between items-center h-20">
 
           {/* Logo Section */}
-          <Link to="/" onClick={closeMobileMenu} className="flex-shrink-0 flex items-center gap-2.5 group rounded-lg">
+          <Link to="/" onClick={closeMobileMenu} className="flex-shrink-0 inline-flex items-center gap-2 group rounded-lg">
             <img
               src={activeLogoSrc}
-              alt="Bukka AI"
-              width={44}
-              height={44}
-              className="h-10 md:h-11 w-auto transition-transform group-hover:scale-105"
+              alt=""
+              aria-hidden="true"
+              width={40}
+              height={40}
+              className="h-9 md:h-10 w-auto shrink-0 transition-transform group-hover:scale-105"
             />
+            <span className="font-display font-extrabold text-lg md:text-xl tracking-tight text-gray-950 dark:text-[#FAFAFA] whitespace-nowrap">
+              Bukka <span className="text-[#D63F12] dark:text-[#FA6131]">AI</span>
+            </span>
           </Link>
 
           {/* Desktop Navigation Links (B2B Focused) */}
@@ -92,25 +96,25 @@ const LandingNavbar = () => {
               type="button"
               onClick={toggleTheme}
               aria-label={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="p-2.5 rounded-xl text-black dark:text-[#FFE600] bg-white dark:bg-[#171717] border-2 border-black dark:border-[#333333] shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#2A2A2A] hover:bg-[#FAF7EE] dark:hover:bg-[#222222] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[1px_1px_0px_0px_#000] dark:hover:shadow-[1px_1px_0px_0px_#2A2A2A] active:translate-x-1 active:translate-y-1 active:shadow-none transition-all cursor-pointer"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-black dark:text-[#FFE600] bg-white dark:bg-[#171717] border-2 border-black dark:border-[#404040] shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#333333] hover:bg-[#FAF7EE] dark:hover:bg-[#222222] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[1px_1px_0px_0px_#000] dark:hover:shadow-[1px_1px_0px_0px_#333333] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-all cursor-pointer"
             >
               {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
             </button>
 
             <Link
               to="/vendor/login"
-              className="inline-flex items-center justify-center gap-1.5 font-display font-bold text-sm text-gray-950 dark:text-[#FAFAFA] bg-white dark:bg-[#171717] hover:bg-[#FAF7EE] dark:hover:bg-[#222222] px-4 py-2.5 rounded-xl border-2 border-black dark:border-[#333333] shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#2A2A2A] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[1px_1px_0px_0px_#000] dark:hover:shadow-[1px_1px_0px_0px_#2A2A2A] active:translate-x-1 active:translate-y-1 active:shadow-none transition-all"
+              className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap min-h-[44px] font-display font-bold text-sm text-gray-950 dark:text-[#FAFAFA] bg-white dark:bg-[#171717] hover:bg-[#FAF7EE] dark:hover:bg-[#222222] px-4 py-2.5 rounded-xl border-2 border-black dark:border-[#404040] shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#333333] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[1px_1px_0px_0px_#000] dark:hover:shadow-[1px_1px_0px_0px_#333333] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-all"
             >
-              <LogIn size={15} className="stroke-[2.5]" />
+              <LogIn size={15} className="stroke-[2.5] shrink-0" />
               <span>Vendor Login</span>
             </Link>
 
             <Link
               to="/onboard"
-              className="inline-flex items-center justify-center gap-1.5 font-display font-extrabold text-sm uppercase tracking-wide bg-[#FA6131] hover:bg-[#ff7244] text-white px-5 py-2.5 rounded-xl border-2 border-black dark:border-black shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#FFE600] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[1px_1px_0px_0px_#000] dark:hover:shadow-[1px_1px_0px_0px_#FFE600] active:translate-x-1 active:translate-y-1 active:shadow-none transition-all"
+              className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap min-h-[44px] font-display font-extrabold text-sm uppercase tracking-wide bg-[#D63F12] hover:bg-[#BF360E] text-white px-5 py-2.5 rounded-xl border-2 border-black dark:border-white/25 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#FFE600] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[1px_1px_0px_0px_#000] dark:hover:shadow-[1px_1px_0px_0px_#FFE600] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-all"
             >
               <span>Start Free Store</span>
-              <Zap size={15} className="stroke-[2.5] fill-current" />
+              <Zap size={15} className="stroke-[2.5] fill-current shrink-0" />
             </Link>
           </div>
 
@@ -186,10 +190,10 @@ const LandingNavbar = () => {
               <Link
                 onClick={closeMobileMenu}
                 to="/onboard"
-                className="flex items-center justify-center gap-2 font-display font-extrabold uppercase tracking-wide bg-[#FA6131] text-white text-center rounded-xl border-2 border-black p-3 shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#FFE600]"
+                className="flex items-center justify-center gap-2 whitespace-nowrap min-h-[48px] font-display font-extrabold uppercase tracking-wide bg-[#D63F12] hover:bg-[#BF360E] text-white text-center rounded-xl border-2 border-black dark:border-white/25 p-3 shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#FFE600]"
               >
                 <span>Start Free Store</span>
-                <Zap size={16} className="fill-current" />
+                <Zap size={16} className="fill-current shrink-0" />
               </Link>
             </div>
           </div>

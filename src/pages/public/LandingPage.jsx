@@ -196,27 +196,29 @@ const ScreenshotCarousel = ({ screenshots }) => {
       </div>
 
       <div className="relative w-full flex justify-center items-center py-2">
-        <div className="relative w-full max-w-[260px] sm:max-w-[295px] overflow-hidden rounded-[2rem] border-3 sm:border-4 border-black dark:border-[#333333] shadow-[4px_4px_0px_0px_#000] sm:shadow-[6px_6px_0px_0px_#000] md:shadow-[8px_8px_0px_0px_#000] dark:shadow-[6px_6px_0px_0px_#2A2A2A] sm:dark:shadow-[8px_8px_0px_0px_#2A2A2A] bg-white dark:bg-[#171717]">
-          <div
-            className="flex transition-transform duration-500 ease-out"
-            style={{ transform: `translateX(-${currentIndex * 100}%)` }}
-          >
-            {screenshots.map((img, idx) => (
-              <div
-                key={idx}
-                className="w-full flex-shrink-0 flex justify-center items-center bg-[#FAF7EE] dark:bg-[#111111] p-1.5"
-              >
-                <img
-                  src={img}
-                  alt={`Bukka AI WhatsApp Ordering Preview ${idx + 1}`}
-                  width={600}
-                  height={1286}
-                  loading={idx === 0 ? 'eager' : 'lazy'}
-                  decoding="async"
-                  className="w-full h-auto object-contain rounded-[1.6rem] sm:rounded-[1.8rem]"
-                />
-              </div>
-            ))}
+        <div className="relative w-full max-w-[260px] sm:max-w-[295px] p-1.5 rounded-[2rem] border-3 sm:border-4 border-black dark:border-[#333333] shadow-[4px_4px_0px_0px_#000] sm:shadow-[6px_6px_0px_0px_#000] md:shadow-[8px_8px_0px_0px_#000] dark:shadow-[6px_6px_0px_0px_#2A2A2A] sm:dark:shadow-[8px_8px_0px_0px_#2A2A2A] bg-[#FAF7EE] dark:bg-[#111111]">
+          <div className="overflow-hidden rounded-[1.55rem] sm:rounded-[1.7rem]">
+            <div
+              className="flex transition-transform duration-500 ease-out"
+              style={{ transform: `translateX(-${currentIndex * 100}%)` }}
+            >
+              {screenshots.map((img, idx) => (
+                <div
+                  key={idx}
+                  className="w-full flex-shrink-0 flex justify-center items-center"
+                >
+                  <img
+                    src={img}
+                    alt={`Bukka AI WhatsApp Ordering Preview ${idx + 1}`}
+                    width={600}
+                    height={1286}
+                    loading={idx === 0 ? 'eager' : 'lazy'}
+                    decoding="async"
+                    className="w-full h-auto block object-contain"
+                  />
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>
@@ -227,7 +229,7 @@ const ScreenshotCarousel = ({ screenshots }) => {
           type="button"
           onClick={handlePrev}
           aria-label="Previous screenshot"
-          className="min-w-[36px] min-h-[36px] rounded-lg bg-white dark:bg-[#1C1C1C] text-black dark:text-white border-2 border-black dark:border-[#3A3A3A] shadow-[2px_2px_0px_0px_#000] dark:shadow-[2px_2px_0px_0px_#2A2A2A] hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none flex items-center justify-center transition-all cursor-pointer"
+          className="min-w-[40px] min-h-[40px] rounded-lg bg-white dark:bg-[#1C1C1C] text-black dark:text-white border-2 border-black dark:border-[#3A3A3A] shadow-[2px_2px_0px_0px_#000] dark:shadow-[2px_2px_0px_0px_#2A2A2A] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0px_0px_#000] dark:hover:shadow-[1px_1px_0px_0px_#2A2A2A] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none flex items-center justify-center transition-all cursor-pointer"
         >
           <ChevronLeft size={18} className="stroke-[2.5]" />
         </button>
@@ -244,7 +246,7 @@ const ScreenshotCarousel = ({ screenshots }) => {
               <span
                 className={`block h-3 rounded-md border-2 border-black dark:border-[#3A3A3A] transition-all duration-200 ${
                   currentIndex === idx
-                    ? 'w-8 bg-[#FA6131] shadow-[1.5px_1.5px_0px_0px_#000] dark:shadow-[1.5px_1.5px_0px_0px_#2A2A2A]'
+                    ? 'w-8 bg-[#D63F12] shadow-[1.5px_1.5px_0px_0px_#000] dark:shadow-[1.5px_1.5px_0px_0px_#2A2A2A]'
                     : 'w-3 bg-white dark:bg-[#1C1C1C] hover:bg-gray-200 dark:hover:bg-[#2A2A2A]'
                 }`}
               />
@@ -256,7 +258,7 @@ const ScreenshotCarousel = ({ screenshots }) => {
           type="button"
           onClick={handleNext}
           aria-label="Next screenshot"
-          className="min-w-[36px] min-h-[36px] rounded-lg bg-white dark:bg-[#1C1C1C] text-black dark:text-white border-2 border-black dark:border-[#3A3A3A] shadow-[2px_2px_0px_0px_#000] dark:shadow-[2px_2px_0px_0px_#2A2A2A] hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none flex items-center justify-center transition-all cursor-pointer"
+          className="min-w-[40px] min-h-[40px] rounded-lg bg-white dark:bg-[#1C1C1C] text-black dark:text-white border-2 border-black dark:border-[#3A3A3A] shadow-[2px_2px_0px_0px_#000] dark:shadow-[2px_2px_0px_0px_#2A2A2A] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0px_0px_#000] dark:hover:shadow-[1px_1px_0px_0px_#2A2A2A] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none flex items-center justify-center transition-all cursor-pointer"
         >
           <ChevronRight size={18} className="stroke-[2.5]" />
         </button>
@@ -295,7 +297,7 @@ const LandingPage = () => {
       {/* 1. Hero Section */}
       <section className="pt-12 pb-12 sm:pt-16 sm:pb-16 md:pt-20 md:pb-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] items-center">
+          <div className="grid gap-10 lg:grid-cols-[1.18fr_0.82fr] lg:gap-8 xl:gap-10 items-center">
             <div>
               {/* Solid Sticker Badge */}
               <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-lg border-2 border-black bg-[#FFE600] text-black font-display font-black text-[11px] sm:text-xs uppercase tracking-wider shadow-[2.5px_2.5px_0px_0px_#000] sm:shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#2A2A2A] mb-5 sm:mb-6">
@@ -318,23 +320,23 @@ const LandingPage = () => {
 
               {/* Tactile CTAs: Self-Serve Primary + Live Demo Secondary */}
               <div className="mt-7 sm:mt-8 space-y-2.5">
-                <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
+                <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-3.5">
                   <Link
                     to="/onboard"
                     onClick={() => trackEvent('hero_start_store_click')}
-                    className="inline-flex items-center justify-center gap-2.5 font-display font-extrabold text-base sm:text-lg uppercase tracking-wide bg-[#FA6131] hover:bg-[#ff7244] text-white px-6 py-3.5 sm:px-8 rounded-xl border-2 sm:border-3 border-black shadow-[3px_3px_0px_0px_#000] sm:shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#FFE600] hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none transition-all cursor-pointer"
+                    className="inline-flex items-center justify-center gap-2 whitespace-nowrap min-h-[50px] font-display font-extrabold text-sm sm:text-[15px] uppercase tracking-wide bg-[#D63F12] hover:bg-[#BF360E] text-white px-5 sm:px-6 py-3.5 rounded-xl border-2 border-black dark:border-white/25 shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#FFE600] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_#000] dark:hover:shadow-[2px_2px_0px_0px_#FFE600] active:translate-x-[4px] active:translate-y-[4px] active:shadow-none transition-all cursor-pointer"
                   >
                     <span>Start Your Free Store</span>
-                    <ArrowRight size={19} className="stroke-[2.5]" />
+                    <ArrowRight size={18} className="stroke-[2.5] shrink-0" />
                   </Link>
                   <a
                     href={DEMO_WA_URL}
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => trackEvent('hero_whatsapp_demo_click')}
-                    className="inline-flex items-center justify-center gap-2 font-display font-bold text-base sm:text-lg text-black dark:text-[#FAFAFA] bg-white dark:bg-[#171717] hover:bg-gray-100 dark:hover:bg-[#222222] px-6 py-3.5 sm:px-7 rounded-xl border-2 sm:border-3 border-black dark:border-[#333333] shadow-[3px_3px_0px_0px_#000] sm:shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#2A2A2A] hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none transition-all cursor-pointer"
+                    className="inline-flex items-center justify-center gap-2 whitespace-nowrap min-h-[50px] font-display font-bold text-sm sm:text-[15px] text-gray-950 dark:text-[#FAFAFA] bg-white dark:bg-[#171717] hover:bg-[#F3ECE0] dark:hover:bg-[#222222] px-5 sm:px-6 py-3.5 rounded-xl border-2 border-black dark:border-[#404040] shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#333333] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_#000] dark:hover:shadow-[2px_2px_0px_0px_#333333] active:translate-x-[4px] active:translate-y-[4px] active:shadow-none transition-all cursor-pointer"
                   >
-                    <MessageCircle size={19} className="text-[#25D366] stroke-[2.5]" />
+                    <MessageCircle size={18} className="text-[#128C7E] dark:text-[#25D366] stroke-[2.5] shrink-0" />
                     <span>Try Live WhatsApp Demo</span>
                   </a>
                 </div>
@@ -610,7 +612,7 @@ const LandingPage = () => {
           </div>
 
           <div className="rounded-3xl border-3 border-black dark:border-[#2E2E2E] bg-white dark:bg-[#171717] p-7 sm:p-10 shadow-[6px_6px_0px_0px_#000] dark:shadow-[6px_6px_0px_0px_#2A2A2A]">
-            <div className="grid md:grid-cols-[1fr_1.15fr] gap-8 items-center">
+            <div className="grid lg:grid-cols-[1fr_1.15fr] gap-8 items-center">
               <div className="space-y-4">
                 <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border-2 border-black bg-[#25D366] text-black font-display font-black text-xs uppercase tracking-wider">
                   Early Vendor Pilot
@@ -630,15 +632,15 @@ const LandingPage = () => {
                   <Link
                     to="/onboard"
                     onClick={() => trackEvent('pricing_start_store_click')}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 font-display font-extrabold text-base uppercase tracking-wide bg-[#FA6131] hover:bg-[#ff7244] text-white px-7 py-3.5 rounded-xl border-2 border-black shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#FFE600] hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none transition-all"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 whitespace-nowrap min-h-[50px] font-display font-extrabold text-sm sm:text-[15px] uppercase tracking-wide bg-[#D63F12] hover:bg-[#BF360E] text-white px-6 py-3.5 rounded-xl border-2 border-black dark:border-white/25 shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#FFE600] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_#000] dark:hover:shadow-[2px_2px_0px_0px_#FFE600] active:translate-x-[4px] active:translate-y-[4px] active:shadow-none transition-all cursor-pointer"
                   >
                     <span>Start Your Free Store</span>
-                    <ArrowRight size={18} className="stroke-[2.5]" />
+                    <ArrowRight size={18} className="stroke-[2.5] shrink-0" />
                   </Link>
                 </div>
               </div>
 
-              <ul className="space-y-3 text-sm sm:text-base font-medium text-gray-800 dark:text-[#E5E5E5] md:border-l-2 md:border-black/10 md:dark:border-[#2A2A2A] md:pl-8">
+              <ul className="space-y-3 text-sm sm:text-base font-medium text-gray-800 dark:text-[#E5E5E5] pt-6 border-t-2 border-black/10 dark:border-[#2A2A2A] lg:pt-0 lg:border-t-0 lg:border-l-2 lg:border-black/10 lg:dark:border-[#2A2A2A] lg:pl-8">
                 <li className="flex items-start gap-2.5">
                   <Check size={18} className="text-[#128C7E] dark:text-[#25D366] shrink-0 mt-0.5 stroke-[3]" />
                   <span>₦0 setup fee and 0% commission on your food prices</span>
@@ -753,8 +755,8 @@ const LandingPage = () => {
             </p>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-3">
-            <div className="rounded-2xl border-3 border-black dark:border-[#2E2E2E] bg-white dark:bg-[#171717] p-6 sm:p-7 shadow-[5px_5px_0px_0px_#000] dark:shadow-[5px_5px_0px_0px_#2A2A2A] flex flex-col justify-between gap-6">
+          <div className="grid gap-6 lg:grid-cols-3">
+            <div className="rounded-2xl border-3 border-black dark:border-[#2E2E2E] bg-white dark:bg-[#171717] p-6 sm:p-7 shadow-[5px_5px_0px_0px_#000] dark:shadow-[5px_5px_0px_0px_#2A2A2A] flex flex-col justify-between gap-4">
               <div>
                 <div className="w-11 h-11 rounded-xl border-2 border-black bg-[#25D366] text-black flex items-center justify-center shadow-[2px_2px_0px_0px_#000] mb-4">
                   <MessageCircle size={22} className="stroke-[2.5]" />
@@ -770,14 +772,14 @@ const LandingPage = () => {
                 href={DEMO_WA_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 font-display font-extrabold text-sm text-[#D94C20] dark:text-[#FA6131] hover:underline underline-offset-4"
+                className="inline-flex items-center gap-1.5 min-h-[44px] py-2 whitespace-nowrap font-display font-extrabold text-sm text-[#D63F12] dark:text-[#FA6131] hover:underline underline-offset-4"
               >
                 <span>Open WhatsApp Demo</span>
-                <ArrowRight size={15} className="stroke-[2.5]" />
+                <ArrowRight size={15} className="stroke-[2.5] shrink-0" />
               </a>
             </div>
 
-            <div className="rounded-2xl border-3 border-black dark:border-[#2E2E2E] bg-white dark:bg-[#171717] p-6 sm:p-7 shadow-[5px_5px_0px_0px_#000] dark:shadow-[5px_5px_0px_0px_#2A2A2A] flex flex-col justify-between gap-6">
+            <div className="rounded-2xl border-3 border-black dark:border-[#2E2E2E] bg-white dark:bg-[#171717] p-6 sm:p-7 shadow-[5px_5px_0px_0px_#000] dark:shadow-[5px_5px_0px_0px_#2A2A2A] flex flex-col justify-between gap-4">
               <div>
                 <div className="w-11 h-11 rounded-xl border-2 border-black bg-[#FFE600] text-black flex items-center justify-center shadow-[2px_2px_0px_0px_#000] mb-4">
                   <Mail size={22} className="stroke-[2.5]" />
@@ -789,10 +791,10 @@ const LandingPage = () => {
                   Need help digitizing your menu or linking your bank account? Reach our team directly by email or WhatsApp support.
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-4 text-sm font-display font-extrabold">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm font-display font-extrabold">
                 <a
                   href={`mailto:${SUPPORT_EMAIL}`}
-                  className="text-gray-950 dark:text-[#FAFAFA] hover:underline underline-offset-4"
+                  className="inline-flex items-center min-h-[44px] py-2 whitespace-nowrap text-gray-950 dark:text-[#FAFAFA] hover:underline underline-offset-4"
                 >
                   {SUPPORT_EMAIL}
                 </a>
@@ -800,14 +802,14 @@ const LandingPage = () => {
                   href={SUPPORT_WA_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[#128C7E] dark:text-[#25D366] hover:underline underline-offset-4"
+                  className="inline-flex items-center min-h-[44px] py-2 whitespace-nowrap text-[#128C7E] dark:text-[#25D366] hover:underline underline-offset-4"
                 >
                   WhatsApp Support
                 </a>
               </div>
             </div>
 
-            <div className="rounded-2xl border-3 border-black dark:border-[#2E2E2E] bg-white dark:bg-[#171717] p-6 sm:p-7 shadow-[5px_5px_0px_0px_#000] dark:shadow-[5px_5px_0px_0px_#2A2A2A] flex flex-col justify-between gap-6">
+            <div className="rounded-2xl border-3 border-black dark:border-[#2E2E2E] bg-white dark:bg-[#171717] p-6 sm:p-7 shadow-[5px_5px_0px_0px_#000] dark:shadow-[5px_5px_0px_0px_#2A2A2A] flex flex-col justify-between gap-4">
               <div>
                 <div className="w-11 h-11 rounded-xl border-2 border-black bg-[#2CD6EB] text-black flex items-center justify-center shadow-[2px_2px_0px_0px_#000] mb-4">
                   <ShieldCheck size={22} className="stroke-[2.5]" />
@@ -819,16 +821,16 @@ const LandingPage = () => {
                   Review our NDPA-aligned privacy policy, customer fee disclosures, and vendor terms upfront, with no fine-print surprises.
                 </p>
               </div>
-              <div className="flex items-center gap-4 text-sm font-display font-extrabold">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm font-display font-extrabold">
                 <Link
                   to="/privacy"
-                  className="text-gray-950 dark:text-[#FAFAFA] hover:underline underline-offset-4"
+                  className="inline-flex items-center min-h-[44px] py-2 whitespace-nowrap text-gray-950 dark:text-[#FAFAFA] hover:underline underline-offset-4"
                 >
                   Privacy Policy
                 </Link>
                 <Link
                   to="/terms"
-                  className="text-gray-950 dark:text-[#FAFAFA] hover:underline underline-offset-4"
+                  className="inline-flex items-center min-h-[44px] py-2 whitespace-nowrap text-gray-950 dark:text-[#FAFAFA] hover:underline underline-offset-4"
                 >
                   Terms of Service
                 </Link>
@@ -841,11 +843,11 @@ const LandingPage = () => {
       {/* 6. Final Billboard CTA Section */}
       <section className="py-16 md:py-24 bg-[#FAF7EE] dark:bg-[#0D0D0D]">
         <div className="max-w-5xl mx-auto px-4 sm:px-6">
-          <div className="relative rounded-3xl border-4 border-black bg-[#FA6131] text-white p-8 md:p-14 shadow-[8px_8px_0px_0px_#000] dark:shadow-[8px_8px_0px_0px_#FFE600] text-center overflow-hidden">
+          <div className="relative rounded-3xl border-4 border-black bg-[#D63F12] text-white p-7 sm:p-10 md:p-14 shadow-[8px_8px_0px_0px_#000] dark:shadow-[8px_8px_0px_0px_#FFE600] text-center overflow-hidden">
 
             {/* Top Sticker Badge */}
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#FFE600] text-black font-display font-black text-xs uppercase tracking-wider border-2 border-black shadow-[2px_2px_0px_0px_#000] mb-5">
-              <Rocket size={13} className="stroke-[2.5]" />
+              <Rocket size={13} className="stroke-[2.5] shrink-0" />
               <span>EARLY VENDOR PILOT • FREE ACCESS</span>
             </div>
 
@@ -853,23 +855,22 @@ const LandingPage = () => {
               Ready to turn WhatsApp chats into paid orders?
             </h2>
 
-            <p className="mt-4 text-orange-50 text-lg md:text-xl font-medium max-w-xl mx-auto">
+            <p className="mt-4 text-white/95 text-base sm:text-lg md:text-xl font-medium max-w-xl mx-auto">
               Create your digital menu, share your store link or QR code, and let Auntie Chioma handle orders while you cook.
             </p>
 
             <div className="mt-8 flex flex-col sm:flex-row justify-center items-center gap-4">
               <Link
                 to="/onboard"
-                className="inline-flex items-center justify-center gap-2 px-8 py-4 font-display font-black text-lg bg-white hover:bg-[#FFE600] text-black rounded-xl border-3 border-black shadow-[4px_4px_0px_0px_#000] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[2px_2px_0px_0px_#000] active:translate-x-1 active:translate-y-1 active:shadow-none transition-all cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 whitespace-nowrap min-h-[54px] px-6 sm:px-8 py-3.5 sm:py-4 font-display font-black text-base sm:text-lg uppercase tracking-wide bg-white hover:bg-[#FFE600] text-black rounded-xl border-3 border-black shadow-[4px_4px_0px_0px_#000] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_#000] active:translate-x-[4px] active:translate-y-[4px] active:shadow-none transition-all cursor-pointer"
               >
-                <Wallet size={22} className="stroke-[2.5]" />
                 <span>Start Your Free Store</span>
-                <Zap size={18} className="stroke-[2.5] fill-current" />
+                <ArrowRight size={20} className="stroke-[2.5] shrink-0" />
               </Link>
             </div>
 
             {/* Micro guarantee badge */}
-            <div className="mt-6 flex items-center justify-center gap-2 text-xs font-display font-bold text-orange-100">
+            <div className="mt-6 flex items-center justify-center gap-2 text-xs sm:text-sm font-display font-bold text-white/95">
               <Check size={16} className="stroke-[3] shrink-0" />
               <span>₦0 vendor pilot fee • Set up in minutes • Daily settlement or instant withdrawal</span>
             </div>

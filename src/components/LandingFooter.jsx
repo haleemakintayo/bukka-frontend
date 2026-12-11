@@ -35,14 +35,18 @@ const LandingFooter = () => {
 
           {/* Logo and Tagline */}
           <div className="md:col-span-2 space-y-4">
-            <Link to="/" className="inline-block group rounded-lg">
+            <Link to="/" className="inline-flex items-center gap-2 group rounded-lg">
               <img
                 src={activeLogoSrc}
-                alt="Bukka AI"
+                alt=""
+                aria-hidden="true"
                 width={40}
                 height={40}
-                className="h-10 w-auto transition-transform group-hover:scale-105"
+                className="h-9 w-auto shrink-0 transition-transform group-hover:scale-105"
               />
+              <span className="font-display font-extrabold text-lg tracking-tight text-gray-950 dark:text-[#FAFAFA] whitespace-nowrap">
+                Bukka <span className="text-[#D63F12] dark:text-[#FA6131]">AI</span>
+              </span>
             </Link>
             <p className="font-sans text-sm text-gray-700 dark:text-[#A3A3A3] max-w-sm leading-relaxed font-medium">
               Accept orders in English or Pidgin, confirm payments automatically, and manage every order cleanly. Built for Nigerian food businesses.
