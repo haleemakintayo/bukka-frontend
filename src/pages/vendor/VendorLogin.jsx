@@ -22,6 +22,7 @@ import {
   getApiErrorMessage,
 } from '../../services/api';
 import VendorAuthShell from '../../components/vendor/VendorAuthShell';
+import { usePageMeta } from '../../hooks/usePageMeta';
 
 const PIN_LENGTH = 4;
 
@@ -80,6 +81,12 @@ const VendorLogin = () => {
 
   const { login, upgradePassword, vendorToken } = useVendorAuth();
   const navigate = useNavigate();
+
+  usePageMeta({
+    title: 'Vendor Sign In | Bukka AI',
+    description: 'Sign in to your Bukka AI vendor kitchen dashboard.',
+    noIndex: true,
+  });
 
   if (vendorToken) {
     return <Navigate to="/vendor/dashboard" replace />;
@@ -358,8 +365,8 @@ const VendorLogin = () => {
         mode === 'sign-in'
           ? 'Sign in to manage orders, menu stock, and payouts.'
           : upgradeStep === 1
-            ? 'Step 1 of 2 — Confirm your store phone number and 4-digit PIN.'
-            : 'Step 2 of 2 — Choose a password for faster, safer sign-ins.'
+            ? 'Step 1 of 2: Confirm your store phone number and 4-digit PIN.'
+            : 'Step 2 of 2: Choose a password for faster, safer sign-ins.'
       }
       footer={
         <p className="text-center text-sm font-medium text-gray-700 dark:text-[#A3A3A3]">
@@ -815,7 +822,7 @@ const VendorLogin = () => {
                 >
                   Recovery Email{' '}
                   <span className="font-sans text-gray-600 dark:text-[#8A8A8A] font-normal normal-case">
-                    {upgradeHasEmail ? '(optional — on file)' : '(optional, for resets)'}
+                    {upgradeHasEmail ? '(optional, on file)' : '(optional, for resets)'}
                   </span>
                 </label>
                 <div className="relative">

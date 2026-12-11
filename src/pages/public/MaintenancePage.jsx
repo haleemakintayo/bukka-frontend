@@ -10,10 +10,23 @@ import {
   Sun,
   WifiOff,
 } from 'lucide-react';
+import {
+  SUPPORT_EMAIL,
+  buildSupportWhatsAppUrl,
+} from '../../config/constants';
+import { usePageMeta } from '../../hooks/usePageMeta';
 
 const MaintenancePage = ({ mode = 'maintenance' }) => {
   const isOfflineView = mode === 'offline';
   const navigate = useNavigate();
+
+  usePageMeta({
+    title: isOfflineView ? 'Offline | Bukka AI' : 'Maintenance | Bukka AI',
+    description: isOfflineView
+      ? 'No internet connection detected. Reconnect to continue using Bukka AI.'
+      : 'Bukka AI is undergoing brief scheduled maintenance.',
+    noIndex: true,
+  });
 
   const [isDarkMode, setIsDarkMode] = useState(() => {
     return localStorage.getItem('bukka_theme') === 'dark';
@@ -66,14 +79,11 @@ const MaintenancePage = ({ mode = 'maintenance' }) => {
       <header className="w-full max-w-3xl mx-auto px-5 sm:px-6 pt-6 flex items-center justify-between">
         <Link to="/" className="inline-flex items-center group rounded-lg">
           <img
-            src="/bukkaai-logo-dark.png"
+            src={isDarkMode ? '/bukkaai-logo-light.webp' : '/bukkaai-logo-dark.webp'}
             alt="Bukka AI"
-            className="h-9 sm:h-10 dark:hidden transition-transform group-hover:scale-105"
-          />
-          <img
-            src="/bukkaai-logo-light.png"
-            alt="Bukka AI"
-            className="h-9 sm:h-10 hidden dark:block transition-transform group-hover:scale-105"
+            width={40}
+            height={40}
+            className="h-9 sm:h-10 w-auto transition-transform group-hover:scale-105"
           />
         </Link>
 
@@ -133,7 +143,7 @@ const MaintenancePage = ({ mode = 'maintenance' }) => {
               ? isOnline
                 ? 'Your internet connection is back. Tap below to pick up right where you left off.'
                 : 'Check your mobile data or Wi-Fi connection. Your menus and orders will sync automatically once signal returns.'
-              : "We're running quick upgrades to keep Bukka AI fast and reliable. All vendor balances and pending orders are safe — we'll be back shortly."}
+              : "We're running quick upgrades to keep Bukka AI fast and reliable. All vendor balances and pending orders are safe. We'll be back shortly."}
           </p>
 
           {/* Primary Actions */}
@@ -156,13 +166,11 @@ const MaintenancePage = ({ mode = 'maintenance' }) => {
 
             {!isOfflineView && (
               <a
-                href="https://wa.me/2349060251750?text=Hi%20Bukka%20AI%20Support,%20I%20need%20help%20while%20maintenance%20is%20ongoing."
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 font-display font-bold text-base text-black bg-[#25D366] hover:bg-[#22c55e] px-6 py-3.5 rounded-xl border-2 border-black shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#2A2A2A] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[2px_2px_0px_0px_#000] active:translate-x-1 active:translate-y-1 active:shadow-none transition-all"
+                href={`mailto:${SUPPORT_EMAIL}?subject=Bukka%20AI%20Support`}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 font-display font-bold text-base text-black dark:text-[#FAFAFA] bg-[#FAF7EE] dark:bg-[#111111] hover:bg-gray-100 dark:hover:bg-[#222222] px-6 py-3.5 rounded-xl border-2 border-black dark:border-[#333333] shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#2A2A2A] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[2px_2px_0px_0px_#000] active:translate-x-1 active:translate-y-1 active:shadow-none transition-all"
               >
-                <MessageCircle size={18} className="stroke-[2.5]" />
-                <span>WhatsApp Support</span>
+                <Mail size={18} className="stroke-[2.5]" />
+                <span>Email Support</span>
               </a>
             )}
           </div>
@@ -170,12 +178,23 @@ const MaintenancePage = ({ mode = 'maintenance' }) => {
           {/* Quiet Support Footer */}
           <div className="mt-8 pt-5 border-t-2 border-black/10 dark:border-[#262626] flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-semibold text-gray-600 dark:text-[#8A8A8A]">
             <a
-              href="mailto:hello@bukkaai.com"
+              href={`mailto:${SUPPORT_EMAIL}`}
               className="inline-flex items-center gap-1.5 hover:text-black dark:hover:text-white transition-colors"
             >
               <Mail size={14} />
-              <span>hello@bukkaai.com</span>
+              <span>{SUPPORT_EMAIL}</span>
             </a>
+            {!isOfflineView && (
+              <a
+                href={buildSupportWhatsAppUrl('Hi Bukka AI Support, I need help while maintenance is ongoing.')}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 hover:text-black dark:hover:text-white transition-colors"
+              >
+                <MessageCircle size={14} />
+                <span>WhatsApp Support</span>
+              </a>
+            )}
             <Link
               to="/"
               className="hover:text-black dark:hover:text-white underline underline-offset-4 transition-colors"

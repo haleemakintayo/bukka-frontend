@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import {
   QrCode,
   MessageCircle,
@@ -7,7 +7,6 @@ import {
   ShieldCheck,
   TrendingUp,
   Clock,
-  Star,
   Zap,
   ChevronLeft,
   ChevronRight,
@@ -15,16 +14,65 @@ import {
   Sparkles,
   Check,
   Rocket,
+  Mail,
+  Store,
+  Utensils,
+  ShoppingBag,
+  ChefHat,
+  XCircle,
+  CheckCircle2,
+  ArrowRight,
 } from 'lucide-react';
-import bukkaScreenshot from '../../assets/bukkaaiscreenshot.png';
-import bukkaScreenshot2 from '../../assets/bukkaaiscreenshot2.png';
+import bukkaScreenshot from '../../assets/bukkaaiscreenshot.webp';
+import bukkaScreenshot2 from '../../assets/bukkaaiscreenshot2.webp';
+import {
+  SUPPORT_EMAIL,
+  buildBotWhatsAppUrl,
+  buildSupportWhatsAppUrl,
+} from '../../config/constants';
+import { usePageMeta } from '../../hooks/usePageMeta';
+
+const DEMO_WA_URL = buildBotWhatsAppUrl(
+  'Hi Auntie Chioma, I want to see Bukka AI in action!'
+);
+
+const SUPPORT_WA_URL = buildSupportWhatsAppUrl(
+  'Hi Bukka AI team, I run a food business and would like help setting up my store.'
+);
+
+const businessTypes = [
+  {
+    title: 'Restaurants',
+    description: 'Take dine-in, pickup, and WhatsApp delivery orders without counter chaos.',
+    icon: Utensils,
+    tint: 'bg-[#FFE600] text-black',
+  },
+  {
+    title: 'Bukkas & Canteens',
+    description: 'Cut lunch-hour queues and stop verifying bank transfer screenshots by hand.',
+    icon: Store,
+    tint: 'bg-[#2CD6EB] text-black',
+  },
+  {
+    title: 'Takeaways & Cloud Kitchens',
+    description: 'Drop your link in Instagram bio or WhatsApp Status and take pre-paid orders.',
+    icon: ShoppingBag,
+    tint: 'bg-[#25D366] text-black',
+  },
+  {
+    title: 'Home-Based Food Vendors',
+    description: 'Turn tray, bowl, and daily meal DMs into clean, confirmed paid tickets.',
+    icon: ChefHat,
+    tint: 'bg-[#FF80BF] text-black',
+  },
+];
 
 const steps = [
   {
     stepNumber: '01',
-    title: 'Student Scans QR',
+    title: 'Share Your Link or QR',
     description:
-      'Place our smart acrylic QR code on your tables. Students scan to open WhatsApp instantly with no app downloads required.',
+      'Post your store link on WhatsApp Status and Instagram bio, or print your downloadable QR code for your counter or dining tables.',
     icon: QrCode,
     bgColor: 'bg-[#FEF08A] dark:bg-[#171717]',
     iconBg: 'bg-[#FFE600] text-black',
@@ -32,9 +80,9 @@ const steps = [
   },
   {
     stepNumber: '02',
-    title: 'AI Takes the Order',
+    title: 'Auntie Chioma Takes the Order',
     description:
-      'Auntie Chioma chats in relatable Pidgin or English, calculates combos, cross-sells cold drinks, and builds the verified cart.',
+      'Your AI assistant chats in natural English or Pidgin, suggests cold drinks and extras, and sends customers straight to verified checkout.',
     icon: MessageCircle,
     bgColor: 'bg-[#BAE6FD] dark:bg-[#171717]',
     iconBg: 'bg-[#2CD6EB] text-black',
@@ -42,9 +90,9 @@ const steps = [
   },
   {
     stepNumber: '03',
-    title: 'Green Alert Payments',
+    title: 'Cook on Verified Alerts',
     description:
-      'Funds are routed directly to your bank account. You only hear the ring and cook when the verified alert drops.',
+      'Paid orders ping your WhatsApp and vendor dashboard immediately. Start cooking with confidence and receive daily settlement or withdraw anytime.',
     icon: Wallet,
     bgColor: 'bg-[#BBF7D0] dark:bg-[#171717]',
     iconBg: 'bg-[#25D366] text-black',
@@ -55,74 +103,58 @@ const steps = [
 const highlights = [
   {
     title: 'Zero fake transfer anxiety',
-    description: 'Instant automated reconciliation. Only prepare food after the real green alert confirms.',
+    description:
+      'Orders only hit your kitchen after payment webhooks confirm real funds. No more squinting at edited transfer screenshots.',
     icon: ShieldCheck,
     tag: 'SECURITY',
     tagColor: 'bg-[#25D366] text-black',
   },
   {
-    title: 'Faster queues, happier students',
-    description: 'Dramatically reduce customer wait time and eliminate lunch-hour bottlenecks at your front counter.',
+    title: 'Faster queues, happier customers',
+    description:
+      'Skip repetitive "how much is rice?" DMs and eliminate peak-hour bottlenecks at your counter or WhatsApp inbox.',
     icon: Clock,
     tag: 'SPEED',
     tagColor: 'bg-[#FFE600] text-black',
   },
   {
     title: 'Upsell built-in with every meal',
-    description: 'Auntie Chioma automatically suggests chilled drinks, extra proteins, and combos right in chat.',
+    description:
+      'Auntie Chioma naturally suggests chilled drinks, extra proteins, and sides while taking each customer order.',
     icon: TrendingUp,
     tag: 'REVENUE',
     tagColor: 'bg-[#FA6131] text-white',
   },
   {
-    title: 'Works on any WhatsApp',
-    description: 'No tablet, POS hardware, or complex POS machine needed. Just the WhatsApp already in your pocket.',
+    title: 'Works with the phone you have',
+    description:
+      'No tablet, POS machine, or special hardware required. Manage live orders and menu stock right from your phone.',
     icon: Zap,
     tag: 'SIMPLE',
     tagColor: 'bg-[#2CD6EB] text-black',
   },
 ];
 
-const testimonials = [
-  {
-    name: 'Aunty Sade',
-    role: 'Main Gate Bukka',
-    campus: 'Unilag',
-    quote:
-      'My WhatsApp used to be pure chaos. Now orders are clean, paid, and ready before I even shout. It has saved me from fake alert boys!',
-  },
-  {
-    name: 'Tosin',
-    role: 'Hall 3 Canteen',
-    campus: 'OAU',
-    quote:
-      'Students order in Pidgin and it just works seamlessly. The AI even reminds them to add extra meat and Chapman to their order.',
-  },
-  {
-    name: 'Bayo',
-    role: 'Campus Grill House',
-    campus: 'FUTA',
-    quote:
-      'We stopped cooking on promises. Every order printed on our queue is a verified green alert. Orders move so much faster.',
-  },
-];
-
 const faqs = [
   {
     question: 'Do I need a new WhatsApp number?',
-    answer: 'No! We connect directly to your existing business or personal WhatsApp number and configure Auntie Chioma for your menu.',
+    answer:
+      'No. You keep your existing WhatsApp number. Customers chat with Auntie Chioma through your store link or QR code, and verified paid order alerts land straight in your WhatsApp after a 1-tap /link pairing.',
   },
   {
-    question: 'How do I get paid for orders?',
-    answer: 'All payments are processed securely and deposited straight into your Nigerian bank account with instant settlement.',
+    question: 'How and when do I get paid?',
+    answer:
+      'Customers pay through verified Bachs checkout before your kitchen receives the order. Verified earnings settle daily to your Nigerian bank account, or you can request an instant PIN-authorized bank withdrawal from your vendor dashboard.',
+  },
+  {
+    question: 'How much does Bukka AI cost?',
+    answer:
+      'Bukka AI is free for food businesses during our early vendor pilot: ₦0 setup fee, ₦0 monthly subscription, and 0% menu commission. Customers pay a transparent ₦50 checkout fee at payment.',
   },
   {
     question: 'Can I update my menu and prices anytime?',
-    answer: 'Yes. You have full control from your vendor portal to add dishes, change prices, or toggle sold-out items in real time.',
-  },
-  {
-    question: 'What if a student wants something not on the menu?',
-    answer: 'Auntie Chioma politely explains what is available today and recommends the closest matching delicious combo.',
+    answer:
+      'Yes. You have full control from your vendor dashboard to add dishes, adjust prices, set delivery or packaging fees, and toggle sold-out items in real time.',
   },
 ];
 
@@ -148,7 +180,7 @@ const ScreenshotCarousel = ({ screenshots }) => {
 
   return (
     <div
-      className="relative flex flex-col items-center justify-center max-w-xs sm:max-w-sm mx-auto w-full group/carousel"
+      className="relative flex flex-col items-center justify-center max-w-xs sm:max-w-sm mx-auto w-full"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -157,9 +189,9 @@ const ScreenshotCarousel = ({ screenshots }) => {
         <MessageCircle size={12} className="stroke-[2.5]" />
         <span>Live in WhatsApp</span>
       </div>
-      <div className="absolute -bottom-2 left-1 sm:-left-3 z-20 inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 bg-[#FFE600] text-black font-display font-black text-[10px] sm:text-xs uppercase tracking-wider rounded-md sm:rounded-lg border-2 border-black shadow-[2px_2px_0px_0px_#000] sm:shadow-[3px_3px_0px_0px_#000] -rotate-2 sm:-rotate-3">
+      <div className="absolute bottom-14 left-1 sm:-left-3 z-20 inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 bg-[#FFE600] text-black font-display font-black text-[10px] sm:text-xs uppercase tracking-wider rounded-md sm:rounded-lg border-2 border-black shadow-[2px_2px_0px_0px_#000] sm:shadow-[3px_3px_0px_0px_#000] -rotate-2 sm:-rotate-3">
         <Zap size={12} className="stroke-[2.5]" />
-        <span>Direct Bank Alerts</span>
+        <span>Verified Bank Alerts</span>
       </div>
 
       <div className="relative w-full flex justify-center items-center py-2">
@@ -169,51 +201,64 @@ const ScreenshotCarousel = ({ screenshots }) => {
             style={{ transform: `translateX(-${currentIndex * 100}%)` }}
           >
             {screenshots.map((img, idx) => (
-              <div key={idx} className="w-full flex-shrink-0 flex justify-center items-center bg-[#FAF7EE] dark:bg-[#111111] p-1.5">
+              <div
+                key={idx}
+                className="w-full flex-shrink-0 flex justify-center items-center bg-[#FAF7EE] dark:bg-[#111111] p-1.5"
+              >
                 <img
                   src={img}
-                  alt={`Bukka AI App Preview ${idx + 1}`}
+                  alt={`Bukka AI WhatsApp Ordering Preview ${idx + 1}`}
+                  width={600}
+                  height={1286}
+                  loading={idx === 0 ? 'eager' : 'lazy'}
+                  decoding="async"
                   className="w-full h-auto object-contain rounded-[1.6rem] sm:rounded-[1.8rem]"
                 />
               </div>
             ))}
           </div>
-
-          {/* Carousel Arrows */}
-          <button
-            type="button"
-            onClick={handlePrev}
-            aria-label="Previous screenshot"
-            className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-white dark:bg-[#1C1C1C] text-black dark:text-white border-2 border-black dark:border-[#3A3A3A] shadow-[1.5px_1.5px_0px_0px_#000] sm:shadow-[2px_2px_0px_0px_#000] hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none flex items-center justify-center transition-all cursor-pointer z-10"
-          >
-            <ChevronLeft size={18} className="stroke-[2.5]" />
-          </button>
-          <button
-            type="button"
-            onClick={handleNext}
-            aria-label="Next screenshot"
-            className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-white dark:bg-[#1C1C1C] text-black dark:text-white border-2 border-black dark:border-[#3A3A3A] shadow-[1.5px_1.5px_0px_0px_#000] sm:shadow-[2px_2px_0px_0px_#000] hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none flex items-center justify-center transition-all cursor-pointer z-10"
-          >
-            <ChevronRight size={18} className="stroke-[2.5]" />
-          </button>
         </div>
       </div>
 
-      {/* Dot Indicators */}
-      <div className="mt-4 sm:mt-5 flex items-center gap-2">
-        {screenshots.map((_, idx) => (
-          <button
-            key={idx}
-            type="button"
-            onClick={() => setCurrentIndex(idx)}
-            aria-label={`Go to slide ${idx + 1}`}
-            className={`h-2.5 sm:h-3 rounded-md border-2 border-black dark:border-[#3A3A3A] transition-all duration-200 cursor-pointer ${
-              currentIndex === idx
-                ? 'w-7 sm:w-8 bg-[#FA6131] shadow-[1.5px_1.5px_0px_0px_#000] sm:shadow-[2px_2px_0px_0px_#000] dark:shadow-[2px_2px_0px_0px_#2A2A2A]'
-                : 'w-2.5 sm:w-3 bg-white dark:bg-[#1C1C1C] hover:bg-gray-200 dark:hover:bg-[#2A2A2A]'
-            }`}
-          />
-        ))}
+      {/* Controls Below Phone Frame (Zero Overlap Over Chat Bubbles) */}
+      <div className="mt-4 flex items-center justify-center gap-3">
+        <button
+          type="button"
+          onClick={handlePrev}
+          aria-label="Previous screenshot"
+          className="min-w-[36px] min-h-[36px] rounded-lg bg-white dark:bg-[#1C1C1C] text-black dark:text-white border-2 border-black dark:border-[#3A3A3A] shadow-[2px_2px_0px_0px_#000] dark:shadow-[2px_2px_0px_0px_#2A2A2A] hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none flex items-center justify-center transition-all cursor-pointer"
+        >
+          <ChevronLeft size={18} className="stroke-[2.5]" />
+        </button>
+
+        <div className="flex items-center gap-1">
+          {screenshots.map((_, idx) => (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => setCurrentIndex(idx)}
+              aria-label={`Go to slide ${idx + 1}`}
+              className="p-2 min-w-[32px] min-h-[32px] flex items-center justify-center cursor-pointer"
+            >
+              <span
+                className={`block h-3 rounded-md border-2 border-black dark:border-[#3A3A3A] transition-all duration-200 ${
+                  currentIndex === idx
+                    ? 'w-8 bg-[#FA6131] shadow-[1.5px_1.5px_0px_0px_#000] dark:shadow-[1.5px_1.5px_0px_0px_#2A2A2A]'
+                    : 'w-3 bg-white dark:bg-[#1C1C1C] hover:bg-gray-200 dark:hover:bg-[#2A2A2A]'
+                }`}
+              />
+            </button>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          onClick={handleNext}
+          aria-label="Next screenshot"
+          className="min-w-[36px] min-h-[36px] rounded-lg bg-white dark:bg-[#1C1C1C] text-black dark:text-white border-2 border-black dark:border-[#3A3A3A] shadow-[2px_2px_0px_0px_#000] dark:shadow-[2px_2px_0px_0px_#2A2A2A] hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none flex items-center justify-center transition-all cursor-pointer"
+        >
+          <ChevronRight size={18} className="stroke-[2.5]" />
+        </button>
       </div>
     </div>
   );
@@ -221,64 +266,86 @@ const ScreenshotCarousel = ({ screenshots }) => {
 
 const LandingPage = () => {
   const screenshots = [bukkaScreenshot, bukkaScreenshot2];
+  const { hash, key } = useLocation();
+
+  usePageMeta({
+    title: 'Bukka AI | WhatsApp Sales Assistant for Nigerian Food Businesses',
+    description:
+      'More paid food orders. Less WhatsApp stress. Meet Auntie Chioma, your AI WhatsApp assistant for Nigerian restaurants, bukkas, cloud kitchens, and home food vendors.',
+    canonicalPath: '/',
+  });
+
+  useEffect(() => {
+    if (!hash) return;
+    const id = hash.replace('#', '');
+    const timer = setTimeout(() => {
+      const el = document.getElementById(id);
+      if (el) {
+        const y = el.getBoundingClientRect().top + window.scrollY - 84;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+      }
+    }, 60);
+    return () => clearTimeout(timer);
+  }, [hash, key]);
 
   return (
-    <div className="bg-[#FAF7EE] dark:bg-[#0D0D0D] text-gray-950 dark:text-[#FAFAFA] min-h-screen selection:bg-[#FFE600] selection:text-black">
-      
+    <main id="main-content" className="bg-[#FAF7EE] dark:bg-[#0D0D0D] text-gray-950 dark:text-[#FAFAFA] min-h-screen selection:bg-[#FFE600] selection:text-black">
+
       {/* 1. Hero Section */}
-      <section className="pt-14 pb-12 sm:pt-20 sm:pb-20 md:pt-24 md:pb-24">
+      <section className="pt-12 pb-12 sm:pt-16 sm:pb-16 md:pt-20 md:pb-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] items-center">
             <div>
               {/* Solid Sticker Badge */}
               <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-lg border-2 border-black bg-[#FFE600] text-black font-display font-black text-[11px] sm:text-xs uppercase tracking-wider shadow-[2.5px_2.5px_0px_0px_#000] sm:shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#2A2A2A] mb-5 sm:mb-6">
-                <Sparkles size={13} className="fill-black" />
-                <span>WHATSAPP SALES ASSISTANT FOR FOOD BUSINESSES</span>
+                <Sparkles size={13} className="fill-black shrink-0" />
+                <span>WHATSAPP SALES ASSISTANT FOR NIGERIAN FOOD BUSINESSES</span>
               </div>
 
               {/* High-Impact Headline */}
               <h1 className="text-3xl sm:text-4xl lg:text-[44px] font-display font-black tracking-tight text-gray-950 dark:text-[#FAFAFA] leading-[1.22] text-balance">
-                More Food Orders.{' '}
+                More Paid Food Orders.{' '}
                 <span className="relative inline-block sm:whitespace-nowrap px-2.5 sm:px-3.5 py-0.5 sm:py-1 mx-0.5 sm:mx-1 bg-[#2CD6EB] text-black border-2 sm:border-3 border-black rounded-lg sm:rounded-xl shadow-[3px_3px_0px_0px_#000] sm:shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#2A2A2A] -rotate-1">
                   Less WhatsApp Stress.
                 </span>
               </h1>
 
-              {/* Body Text */}
+              {/* Subheadline */}
               <p className="mt-5 sm:mt-6 text-gray-800 dark:text-[#B5B5B5] text-base sm:text-lg md:text-xl max-w-2xl leading-relaxed font-medium">
-                Meet <span className="font-bold text-gray-950 dark:text-white">Auntie Chioma</span>, your AI sales assistant that answers customer enquiries, helps customers place orders, and keeps everything organised—so you can focus on making great food.
+                Meet <span className="font-bold text-gray-950 dark:text-white">Auntie Chioma</span>, your AI WhatsApp assistant that replies to customers in English or Pidgin, builds accurate orders, and confirms bank payments before your kitchen starts cooking. Built for restaurants, bukkas, cloud kitchens, and home food vendors.
               </p>
 
-              {/* Tactile CTAs */}
+              {/* Tactile CTAs: Self-Serve Primary + Live Demo Secondary */}
               <div className="mt-7 sm:mt-8 space-y-2.5">
                 <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
+                  <Link
+                    to="/onboard"
+                    className="inline-flex items-center justify-center gap-2.5 font-display font-extrabold text-base sm:text-lg uppercase tracking-wide bg-[#FA6131] hover:bg-[#ff7244] text-white px-6 py-3.5 sm:px-8 rounded-xl border-2 sm:border-3 border-black shadow-[3px_3px_0px_0px_#000] sm:shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#FFE600] hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none transition-all cursor-pointer"
+                  >
+                    <span>Start Your Free Store</span>
+                    <ArrowRight size={19} className="stroke-[2.5]" />
+                  </Link>
                   <a
-                    href="https://wa.me/2349060251750?text=Hi%20Auntie%20Chioma,%20I%20want%20to%20see%20Bukka%20AI%20in%20action!"
+                    href={DEMO_WA_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2.5 font-display font-extrabold text-base sm:text-lg uppercase tracking-wide bg-[#FA6131] hover:bg-[#ff7244] text-white px-6 py-3 sm:px-8 sm:py-3.5 rounded-xl border-2 sm:border-3 border-black shadow-[3px_3px_0px_0px_#000] sm:shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#FFE600] hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none transition-all cursor-pointer"
+                    className="inline-flex items-center justify-center gap-2 font-display font-bold text-base sm:text-lg text-black dark:text-[#FAFAFA] bg-white dark:bg-[#171717] hover:bg-gray-100 dark:hover:bg-[#222222] px-6 py-3.5 sm:px-7 rounded-xl border-2 sm:border-3 border-black dark:border-[#333333] shadow-[3px_3px_0px_0px_#000] sm:shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#2A2A2A] hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none transition-all cursor-pointer"
                   >
-                    <MessageCircle size={20} className="stroke-[2.5]" />
-                    <span>See Bukka AI in Action</span>
-                  </a>
-                  <a
-                    href="#how-it-works"
-                    className="inline-flex items-center justify-center font-display font-bold text-base sm:text-lg text-black dark:text-[#FAFAFA] bg-white dark:bg-[#171717] hover:bg-gray-100 dark:hover:bg-[#222222] px-6 py-3 sm:px-8 sm:py-3.5 rounded-xl border-2 sm:border-3 border-black dark:border-[#333333] shadow-[3px_3px_0px_0px_#000] sm:shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#2A2A2A] hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none transition-all cursor-pointer"
-                  >
-                    How It Works
+                    <MessageCircle size={19} className="text-[#25D366] stroke-[2.5]" />
+                    <span>Try Live WhatsApp Demo</span>
                   </a>
                 </div>
                 <p className="text-xs text-gray-600 dark:text-[#8A8A8A] font-medium flex items-center gap-1.5 pt-0.5">
-                  <span className="inline-block w-2 h-2 rounded-full bg-[#25D366] animate-pulse"></span>
-                  <span>Opens live Auntie Chioma test experience in WhatsApp • Free demo ordering</span>
+                  <span className="inline-block w-2 h-2 rounded-full bg-[#25D366] shrink-0"></span>
+                  <span>Free for vendors during pilot • No POS hardware needed • Works with your Nigerian bank</span>
                 </p>
               </div>
 
-              {/* Solid Feature Chips */}
-              <div className="mt-8 sm:mt-10 flex flex-wrap items-center gap-2.5 sm:gap-3">
+              {/* Truthful Feature Chips */}
+              <div className="mt-7 sm:mt-9 flex flex-wrap items-center gap-2.5 sm:gap-3">
                 <div className="inline-flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-lg sm:rounded-xl border-2 border-black dark:border-[#333333] bg-white dark:bg-[#171717] text-black dark:text-[#FAFAFA] shadow-[1.5px_1.5px_0px_0px_#000] sm:shadow-[2px_2px_0px_0px_#000] dark:shadow-[2px_2px_0px_0px_#2A2A2A]">
                   <MessageCircle size={16} className="text-[#25D366] stroke-[2.5]" />
-                  <span className="font-display font-extrabold text-xs sm:text-sm">WhatsApp-Based Ordering</span>
+                  <span className="font-display font-extrabold text-xs sm:text-sm">WhatsApp Ordering</span>
                 </div>
                 <div className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-lg sm:rounded-xl border-2 border-black bg-[#FFE600] text-black shadow-[1.5px_1.5px_0px_0px_#000] sm:shadow-[2px_2px_0px_0px_#000] dark:shadow-[2px_2px_0px_0px_#2A2A2A]">
                   <Sparkles size={15} className="text-black fill-black" />
@@ -301,26 +368,110 @@ const LandingPage = () => {
       <div className="overflow-hidden bg-[#FFE600] text-black border-y-3 border-black py-3 select-none">
         <div className="animate-marquee whitespace-nowrap flex items-center gap-8 font-display font-black uppercase text-sm md:text-base tracking-wider">
           <span>✦ ZERO FAKE TRANSFERS</span>
-          <span>✦ 100% PIDGIN &amp; ENGLISH AI</span>
-          <span>✦ DIRECT BANK SETTLEMENT</span>
-          <span>✦ NO EXTRA HARDWARE NEEDED</span>
-          <span>✦ SMART TABLE ACRYLIC QR</span>
-          <span>✦ 45-SECOND CHECKOUT</span>
-          <span>✦ BUILT FOR NIGERIAN CAMPUSES</span>
+          <span>✦ ENGLISH &amp; PIDGIN AI</span>
+          <span>✦ VERIFIED BANK PAYOUTS</span>
+          <span>✦ NO POS HARDWARE NEEDED</span>
+          <span>✦ SHAREABLE LINK &amp; COUNTER QR</span>
+          <span>✦ BUILT FOR NIGERIAN FOOD BUSINESSES</span>
           <span>✦ ZERO FAKE TRANSFERS</span>
-          <span>✦ 100% PIDGIN &amp; ENGLISH AI</span>
-          <span>✦ DIRECT BANK SETTLEMENT</span>
-          <span>✦ NO EXTRA HARDWARE NEEDED</span>
-          <span>✦ SMART TABLE ACRYLIC QR</span>
-          <span>✦ 45-SECOND CHECKOUT</span>
-          <span>✦ BUILT FOR NIGERIAN CAMPUSES</span>
+          <span>✦ ENGLISH &amp; PIDGIN AI</span>
+          <span>✦ VERIFIED BANK PAYOUTS</span>
+          <span>✦ NO POS HARDWARE NEEDED</span>
+          <span>✦ SHAREABLE LINK &amp; COUNTER QR</span>
+          <span>✦ BUILT FOR NIGERIAN FOOD BUSINESSES</span>
         </div>
       </div>
 
+      {/* 1.5 Problem -> Solution & Who It's Built For */}
+      <section className="py-14 sm:py-20 bg-white dark:bg-[#141414] border-b-3 border-black dark:border-[#262626]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
+          {/* Problem vs Solution Contrast */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="rounded-2xl border-3 border-black dark:border-[#2E2E2E] bg-[#FAF7EE] dark:bg-[#1B1B1B] p-6 sm:p-8 shadow-[5px_5px_0px_0px_#000] dark:shadow-[5px_5px_0px_0px_#000]">
+              <span className="inline-block px-2.5 py-1 rounded-md border-2 border-black bg-white dark:bg-[#111111] text-black dark:text-[#FAFAFA] font-display font-black text-xs uppercase tracking-wider mb-4">
+                THE DAILY HEADACHE
+              </span>
+              <h2 className="font-display font-black text-2xl sm:text-3xl text-gray-950 dark:text-[#FAFAFA] leading-tight">
+                Manual WhatsApp DMs cost you orders every rush hour
+              </h2>
+              <ul className="mt-5 space-y-3 text-sm sm:text-base text-gray-800 dark:text-[#B5B5B5] font-medium">
+                <li className="flex items-start gap-2.5">
+                  <XCircle size={18} className="text-[#FA6131] shrink-0 mt-0.5 stroke-[2.5]" />
+                  <span>Answering &ldquo;how much is Jollof?&rdquo; fifty times while trying to cook.</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <XCircle size={18} className="text-[#FA6131] shrink-0 mt-0.5 stroke-[2.5]" />
+                  <span>Orders buried in chat threads, wrong totals, and forgotten drinks or packs.</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <XCircle size={18} className="text-[#FA6131] shrink-0 mt-0.5 stroke-[2.5]" />
+                  <span>Unverified transfer screenshots and paying 20–30% commissions on delivery apps.</span>
+                </li>
+              </ul>
+            </div>
+
+            <div className="rounded-2xl border-3 border-black dark:border-[#2E2E2E] bg-[#BBF7D0] dark:bg-[#171717] p-6 sm:p-8 shadow-[5px_5px_0px_0px_#000] dark:shadow-[5px_5px_0px_0px_#000]">
+              <span className="inline-block px-2.5 py-1 rounded-md border-2 border-black bg-[#25D366] text-black font-display font-black text-xs uppercase tracking-wider mb-4">
+                WITH BUKKA AI
+              </span>
+              <h2 className="font-display font-black text-2xl sm:text-3xl text-gray-950 dark:text-[#FAFAFA] leading-tight">
+                Structured, paid orders straight from WhatsApp
+              </h2>
+              <ul className="mt-5 space-y-3 text-sm sm:text-base text-gray-900 dark:text-[#E5E5E5] font-medium">
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 size={18} className="text-black dark:text-[#25D366] shrink-0 mt-0.5 stroke-[2.5]" />
+                  <span>Auntie Chioma replies instantly in English or Pidgin and builds the exact cart.</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 size={18} className="text-black dark:text-[#25D366] shrink-0 mt-0.5 stroke-[2.5]" />
+                  <span>Customers pay through verified checkout, with no app downloads required.</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 size={18} className="text-black dark:text-[#25D366] shrink-0 mt-0.5 stroke-[2.5]" />
+                  <span>Your kitchen only receives confirmed, paid tickets, with 0% vendor commission during pilot.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          {/* Who It's Built For */}
+          <div>
+            <div className="text-center max-w-2xl mx-auto mb-8">
+              <h2 className="font-display font-black text-2xl sm:text-3xl text-gray-950 dark:text-[#FAFAFA]">
+                Built for every Nigerian food business
+              </h2>
+              <p className="mt-2 text-sm sm:text-base text-gray-700 dark:text-[#A3A3A3] font-medium">
+                Whether customers walk up to your counter or order from your WhatsApp Status and Instagram bio.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {businessTypes.map((biz) => (
+                <div
+                  key={biz.title}
+                  className="rounded-2xl border-2 border-black dark:border-[#2E2E2E] bg-[#FAF7EE] dark:bg-[#1B1B1B] p-5 shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#000]"
+                >
+                  <div
+                    className={`w-10 h-10 rounded-xl border-2 border-black flex items-center justify-center shadow-[2px_2px_0px_0px_#000] mb-3.5 ${biz.tint}`}
+                  >
+                    <biz.icon size={20} className="stroke-[2.5]" />
+                  </div>
+                  <h3 className="font-display font-black text-base text-gray-950 dark:text-[#FAFAFA] mb-1">
+                    {biz.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-gray-700 dark:text-[#A3A3A3] font-medium leading-relaxed">
+                    {biz.description}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* 2. How It Works Section */}
-      <section id="how-it-works" className="py-14 sm:py-20 md:py-28 bg-[#FAF7EE] dark:bg-[#0D0D0D] border-b-3 border-black dark:border-[#262626]">
+      <section id="how-it-works" className="scroll-mt-20 py-14 sm:py-20 md:py-24 bg-[#FAF7EE] dark:bg-[#0D0D0D] border-b-3 border-black dark:border-[#262626]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
+          <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-14">
             <span className="inline-block px-3 py-1 rounded-md border-2 border-black bg-[#2CD6EB] text-black font-display font-black text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] dark:shadow-[2px_2px_0px_0px_#2A2A2A] mb-3">
               THE 3-STEP FLOW
             </span>
@@ -328,7 +479,7 @@ const LandingPage = () => {
               How Bukka AI Works
             </h2>
             <p className="mt-4 text-gray-700 dark:text-[#B5B5B5] text-base sm:text-lg font-medium">
-              From table scan to direct bank alert, Auntie Chioma handles every interaction smoothly with zero new apps or hardware.
+              From shareable store link or counter QR to verified bank payout, Auntie Chioma keeps every order organised.
             </p>
           </div>
 
@@ -360,42 +511,42 @@ const LandingPage = () => {
         </div>
       </section>
 
-      {/* 2.5 Financial Security & Settlement Strip */}
+      {/* 2.5 Verified Payments & Payouts Strip */}
       <section className="py-12 sm:py-16 bg-white dark:bg-[#141414] border-b-3 border-black dark:border-[#262626]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="rounded-2xl border-3 border-black dark:border-[#2E2E2E] bg-[#FAF7EE] dark:bg-[#1B1B1B] p-6 sm:p-10 shadow-[4px_4px_0px_0px_#000] sm:shadow-[6px_6px_0px_0px_#000] dark:shadow-[6px_6px_0px_0px_#000]">
-            
+
             <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-6 border-b-2 border-black/15 dark:border-[#2A2A2A]">
               <div>
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#25D366] text-black font-display font-black text-xs uppercase tracking-wider border-2 border-black shadow-[2px_2px_0px_0px_#000] mb-3">
                   <ShieldCheck size={14} className="stroke-[2.5]" />
-                  Bank-Grade Settlement Guarantee
+                  Verified Payment Workflow
                 </span>
-                <h3 className="text-2xl sm:text-3xl font-display font-black text-gray-950 dark:text-[#FAFAFA]">
+                <h2 className="text-2xl sm:text-3xl font-display font-black text-gray-950 dark:text-[#FAFAFA]">
                   Built to End Fake Transfer Panic Forever
-                </h3>
+                </h2>
                 <p className="text-gray-700 dark:text-[#B5B5B5] text-sm sm:text-base font-medium mt-1.5 max-w-xl">
-                  Every food order is authenticated in real time with instant verified bank alerts before printing to your kitchen.
+                  Every online order is verified by server payment webhooks before it reaches your kitchen queue.
                 </p>
               </div>
 
               <div className="flex items-center gap-2 self-start md:self-auto bg-white dark:bg-[#111111] border-2 border-black dark:border-[#333333] rounded-xl px-4 py-2.5 shadow-[2px_2px_0px_0px_#000] dark:shadow-[2px_2px_0px_0px_#000]">
-                <span className="text-xs font-display font-extrabold uppercase text-gray-600 dark:text-[#8A8A8A]">Security</span>
-                <span className="font-display font-black text-sm text-[#128C7E] dark:text-[#25D366] tracking-wider">100% Verified</span>
+                <span className="text-xs font-display font-extrabold uppercase text-gray-600 dark:text-[#8A8A8A]">Checkout</span>
+                <span className="font-display font-black text-sm text-[#128C7E] dark:text-[#25D366] tracking-wider">Webhook Verified</span>
               </div>
             </div>
 
-            {/* 4 Security Pillars */}
+            {/* 4 Accurate Payout & Security Pillars */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-6">
               <div className="bg-white dark:bg-[#121212] border-2 border-black dark:border-[#2E2E2E] rounded-xl p-4 shadow-[2px_2px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000]">
                 <div className="w-8 h-8 rounded-lg bg-[#BBF7D0] border-2 border-black text-black flex items-center justify-center font-black text-xs tabular-nums mb-2.5">
                   01
                 </div>
-                <h4 className="font-display font-black text-sm text-gray-950 dark:text-[#FAFAFA] mb-1">
-                  Direct Bank Payouts
-                </h4>
+                <h3 className="font-display font-black text-sm text-gray-950 dark:text-[#FAFAFA] mb-1">
+                  All Major Nigerian Banks
+                </h3>
                 <p className="text-xs text-gray-700 dark:text-[#A3A3A3] font-medium leading-relaxed">
-                  Money routes directly to any commercial or fintech bank (Zenith, GTB, OPay, Moniepoint, Kuda).
+                  Connect commercial or fintech accounts including Zenith, GTBank, Access, OPay, Moniepoint, and Kuda.
                 </p>
               </div>
 
@@ -403,11 +554,11 @@ const LandingPage = () => {
                 <div className="w-8 h-8 rounded-lg bg-[#FEF08A] border-2 border-black text-black flex items-center justify-center font-black text-xs tabular-nums mb-2.5">
                   02
                 </div>
-                <h4 className="font-display font-black text-sm text-gray-950 dark:text-[#FAFAFA] mb-1">
-                  Zero Fake Alerts
-                </h4>
+                <h3 className="font-display font-black text-sm text-gray-950 dark:text-[#FAFAFA] mb-1">
+                  Zero Fake Transfer Alerts
+                </h3>
                 <p className="text-xs text-gray-700 dark:text-[#A3A3A3] font-medium leading-relaxed">
-                  Orders only generate when server webhooks confirm real funds. No fake screenshot trickery.
+                  Tickets only appear after payment confirmation from Bachs webhooks. No edited screenshot trickery.
                 </p>
               </div>
 
@@ -415,11 +566,11 @@ const LandingPage = () => {
                 <div className="w-8 h-8 rounded-lg bg-[#BAE6FD] border-2 border-black text-black flex items-center justify-center font-black text-xs tabular-nums mb-2.5">
                   03
                 </div>
-                <h4 className="font-display font-black text-sm text-gray-950 dark:text-[#FAFAFA] mb-1">
-                  Zero Holding of Cash
-                </h4>
+                <h3 className="font-display font-black text-sm text-gray-950 dark:text-[#FAFAFA] mb-1">
+                  Daily Settlement or Instant Withdrawal
+                </h3>
                 <p className="text-xs text-gray-700 dark:text-[#A3A3A3] font-medium leading-relaxed">
-                  You don&apos;t wait weeks for your payout. Automatic settlement straight to your registered bank account.
+                  Receive automatic daily payouts to your bank, or withdraw available earnings anytime with your 4-digit PIN.
                 </p>
               </div>
 
@@ -427,11 +578,11 @@ const LandingPage = () => {
                 <div className="w-8 h-8 rounded-lg bg-[#FED7AA] border-2 border-black text-black flex items-center justify-center font-black text-xs tabular-nums mb-2.5">
                   04
                 </div>
-                <h4 className="font-display font-black text-sm text-gray-950 dark:text-[#FAFAFA] mb-1">
-                  NDPA Data Compliance
-                </h4>
+                <h3 className="font-display font-black text-sm text-gray-950 dark:text-[#FAFAFA] mb-1">
+                  NDPA Data Protection
+                </h3>
                 <p className="text-xs text-gray-700 dark:text-[#A3A3A3] font-medium leading-relaxed">
-                  Full merchant data privacy and encrypted customer order history with complete audit receipts.
+                  Built with Nigerian Data Protection Act transparency, order audit receipts, and data deletion controls.
                 </p>
               </div>
             </div>
@@ -440,33 +591,103 @@ const LandingPage = () => {
         </div>
       </section>
 
-      {/* 3. Features / Why Bukka AI Section */}
-      <section id="features" className="py-20 md:py-28 bg-[#FAF7EE] dark:bg-[#0D0D0D] border-b-3 border-black dark:border-[#262626]">
-        <div className="max-w-6xl mx-auto px-6">
-          <div className="grid lg:grid-cols-2 gap-16 items-start">
-            
+      {/* 3. Simple Pilot Pricing & Payouts */}
+      <section id="pricing" className="scroll-mt-20 py-16 md:py-24 bg-[#FAF7EE] dark:bg-[#0D0D0D] border-b-3 border-black dark:border-[#262626]">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6">
+          <div className="text-center max-w-2xl mx-auto mb-10">
+            <span className="inline-block px-3 py-1 rounded-md border-2 border-black bg-[#FFE600] text-black font-display font-black text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] dark:shadow-[2px_2px_0px_0px_#2A2A2A] mb-3">
+              SIMPLE PILOT PRICING
+            </span>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-display font-black tracking-tight text-gray-950 dark:text-[#FAFAFA] text-balance">
+              Free for food businesses during our pilot
+            </h2>
+            <p className="mt-3 text-gray-700 dark:text-[#B5B5B5] text-base sm:text-lg font-medium">
+              Keep 100% of your menu price. No setup fees, no monthly subscription, and no 25% delivery-app commissions.
+            </p>
+          </div>
+
+          <div className="rounded-3xl border-3 border-black dark:border-[#2E2E2E] bg-white dark:bg-[#171717] p-7 sm:p-10 shadow-[6px_6px_0px_0px_#000] dark:shadow-[6px_6px_0px_0px_#2A2A2A]">
+            <div className="grid md:grid-cols-[1fr_1.15fr] gap-8 items-center">
+              <div className="space-y-4">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border-2 border-black bg-[#25D366] text-black font-display font-black text-xs uppercase tracking-wider">
+                  Early Vendor Pilot
+                </div>
+                <div className="flex items-baseline gap-2">
+                  <span className="font-display font-black text-5xl sm:text-6xl tabular-nums text-gray-950 dark:text-[#FAFAFA]">
+                    ₦0
+                  </span>
+                  <span className="font-display font-bold text-base text-gray-600 dark:text-[#A3A3A3]">
+                    / month for vendors
+                  </span>
+                </div>
+                <p className="text-sm text-gray-700 dark:text-[#B5B5B5] font-medium leading-relaxed">
+                  Customers pay a small, clearly itemized <strong className="text-gray-950 dark:text-white">₦50 checkout fee</strong> at payment so your kitchen keeps its full menu price.
+                </p>
+                <div className="pt-2">
+                  <Link
+                    to="/onboard"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 font-display font-extrabold text-base uppercase tracking-wide bg-[#FA6131] hover:bg-[#ff7244] text-white px-7 py-3.5 rounded-xl border-2 border-black shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#FFE600] hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none transition-all"
+                  >
+                    <span>Start Your Free Store</span>
+                    <ArrowRight size={18} className="stroke-[2.5]" />
+                  </Link>
+                </div>
+              </div>
+
+              <ul className="space-y-3 text-sm sm:text-base font-medium text-gray-800 dark:text-[#E5E5E5] md:border-l-2 md:border-black/10 md:dark:border-[#2A2A2A] md:pl-8">
+                <li className="flex items-start gap-2.5">
+                  <Check size={18} className="text-[#128C7E] dark:text-[#25D366] shrink-0 mt-0.5 stroke-[3]" />
+                  <span>₦0 setup fee and 0% commission on your food prices</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <Check size={18} className="text-[#128C7E] dark:text-[#25D366] shrink-0 mt-0.5 stroke-[3]" />
+                  <span>Auntie Chioma English &amp; Pidgin WhatsApp ordering assistant</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <Check size={18} className="text-[#128C7E] dark:text-[#25D366] shrink-0 mt-0.5 stroke-[3]" />
+                  <span>Shareable web menu link + downloadable counter/table QR code</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <Check size={18} className="text-[#128C7E] dark:text-[#25D366] shrink-0 mt-0.5 stroke-[3]" />
+                  <span>Daily bank settlement or instant PIN-authorized dashboard withdrawal</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <Check size={18} className="text-[#128C7E] dark:text-[#25D366] shrink-0 mt-0.5 stroke-[3]" />
+                  <span>No lock-in contract. Pause or close your store anytime.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Features & FAQs Section */}
+      <section id="features" className="scroll-mt-20 py-16 md:py-24 bg-white dark:bg-[#141414] border-b-3 border-black dark:border-[#262626]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6">
+          <div className="grid lg:grid-cols-2 gap-14 items-start">
+
             {/* Left Column: Heading & FAQ */}
             <div>
               <span className="inline-block px-3 py-1 rounded-md border-2 border-black bg-[#FF80BF] text-black font-display font-black text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] dark:shadow-[2px_2px_0px_0px_#2A2A2A] mb-3">
-                BUILT FOR KITCHEN MASTERY
+                BUILT FOR BUSY KITCHENS
               </span>
               <h2 className="text-3xl md:text-5xl font-display font-black tracking-tight text-gray-950 dark:text-[#FAFAFA] leading-[1.15] text-balance">
                 Turn WhatsApp into your fastest sales channel
               </h2>
-              <p className="mt-6 text-gray-700 dark:text-[#B5B5B5] text-lg font-medium leading-relaxed">
-                We combine conversational AI, instant payment reconciliation, and live queue tracking so
-                you can focus on cooking hot meals, not texting back and forth.
+              <p className="mt-5 text-gray-700 dark:text-[#B5B5B5] text-lg font-medium leading-relaxed">
+                We combine conversational AI, verified payment checkout, and live queue tracking so
+                you can focus on cooking great food instead of chasing chats.
               </p>
-              
+
               {/* FAQ Accordion */}
-              <div className="mt-12 space-y-4">
-                <h3 className="font-display font-black text-xl text-gray-950 dark:text-[#FAFAFA] mb-4 flex items-center gap-2">
-                  <span>Frequently Asked Questions</span>
+              <div id="faq" className="scroll-mt-24 mt-10 space-y-4">
+                <h3 className="font-display font-black text-xl text-gray-950 dark:text-[#FAFAFA] mb-4">
+                  Frequently Asked Questions
                 </h3>
                 {faqs.map((faq) => (
                   <details
                     key={faq.question}
-                    className="group rounded-xl border-3 border-black dark:border-[#2E2E2E] bg-white dark:bg-[#171717] p-4 shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#2A2A2A] transition-all cursor-pointer"
+                    className="group rounded-xl border-3 border-black dark:border-[#2E2E2E] bg-[#FAF7EE] dark:bg-[#1B1B1B] p-4 shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#000] transition-all cursor-pointer"
                   >
                     <summary className="list-none font-display font-bold text-gray-950 dark:text-[#FAFAFA] flex items-center justify-between gap-3 text-base">
                       <span>{faq.question}</span>
@@ -487,11 +708,11 @@ const LandingPage = () => {
               {highlights.map((highlight) => (
                 <div
                   key={highlight.title}
-                  className="rounded-2xl border-3 border-black dark:border-[#2E2E2E] bg-white dark:bg-[#171717] p-6 flex flex-col justify-between shadow-[5px_5px_0px_0px_#000] dark:shadow-[5px_5px_0px_0px_#2A2A2A] hover:translate-x-0.5 hover:translate-y-0.5 transition-all"
+                  className="rounded-2xl border-3 border-black dark:border-[#2E2E2E] bg-[#FAF7EE] dark:bg-[#1B1B1B] p-6 flex flex-col justify-between shadow-[5px_5px_0px_0px_#000] dark:shadow-[5px_5px_0px_0px_#000] hover:translate-x-0.5 hover:translate-y-0.5 transition-all"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-4">
-                      <div className="w-12 h-12 rounded-xl border-2 border-black dark:border-[#333333] bg-[#FAF7EE] dark:bg-[#111111] text-black dark:text-[#FAFAFA] flex items-center justify-center shadow-[2px_2px_0px_0px_#000] dark:shadow-[2px_2px_0px_0px_#000]">
+                      <div className="w-12 h-12 rounded-xl border-2 border-black dark:border-[#333333] bg-white dark:bg-[#111111] text-black dark:text-[#FAFAFA] flex items-center justify-center shadow-[2px_2px_0px_0px_#000] dark:shadow-[2px_2px_0px_0px_#000]">
                         <highlight.icon className="stroke-[2.5]" size={24} />
                       </div>
                       <span className={`px-2.5 py-0.5 rounded text-[11px] font-display font-black tracking-wider border-2 border-black shadow-[1px_1px_0px_0px_#000] ${highlight.tagColor}`}>
@@ -513,74 +734,123 @@ const LandingPage = () => {
         </div>
       </section>
 
-      {/* 4. Testimonials Section */}
-      <section id="testimonials" className="py-20 md:py-28 bg-[#FAF7EE] dark:bg-[#141414] border-b-3 border-black dark:border-[#262626]">
-        <div className="max-w-6xl mx-auto px-6">
-          <div className="text-center max-w-2xl mx-auto mb-16">
+      {/* 5. Honest Early Vendor Pilot & Direct Support (Replaces Placeholder Testimonials) */}
+      <section className="py-16 md:py-24 bg-[#FAF7EE] dark:bg-[#0D0D0D] border-b-3 border-black dark:border-[#262626]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6">
+          <div className="text-center max-w-2xl mx-auto mb-12">
             <span className="inline-block px-3 py-1 rounded-md border-2 border-black bg-[#25D366] text-black font-display font-black text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] dark:shadow-[2px_2px_0px_0px_#2A2A2A] mb-3">
-              CAMPUS TESTED &amp; APPROVED
+              EARLY VENDOR PILOT
             </span>
             <h2 className="text-3xl md:text-5xl font-display font-black tracking-tight text-gray-950 dark:text-[#FAFAFA] text-balance">
-              Vendors Love the Clarity
+              Test it yourself before you switch
             </h2>
-            <p className="mt-4 text-gray-700 dark:text-[#B5B5B5] text-lg font-medium">
-              Real bukkas making real money with zero WhatsApp order confusion.
+            <p className="mt-4 text-gray-700 dark:text-[#B5B5B5] text-base sm:text-lg font-medium">
+              We&apos;re onboarding Nigerian food businesses directly during our early pilot. No hype, just a working WhatsApp assistant you can try in 30 seconds.
             </p>
           </div>
 
           <div className="grid gap-6 md:grid-cols-3">
-            {testimonials.map((testimonial) => (
-              <div
-                key={testimonial.name}
-                className="rounded-2xl border-3 border-black dark:border-[#2E2E2E] bg-white dark:bg-[#1B1B1B] p-7 flex flex-col justify-between shadow-[6px_6px_0px_0px_#000] dark:shadow-[6px_6px_0px_0px_#000] hover:translate-x-0.5 hover:translate-y-0.5 transition-all"
-              >
-                <div>
-                  <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#FFE600] text-black border-2 border-black shadow-[2px_2px_0px_0px_#000] mb-5">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Star key={i} size={14} className="fill-black text-black" />
-                    ))}
-                  </div>
-                  <p className="font-sans text-gray-800 dark:text-[#E5E5E5] leading-relaxed text-base font-medium">
-                    &ldquo;{testimonial.quote}&rdquo;
-                  </p>
+            <div className="rounded-2xl border-3 border-black dark:border-[#2E2E2E] bg-white dark:bg-[#171717] p-6 sm:p-7 shadow-[5px_5px_0px_0px_#000] dark:shadow-[5px_5px_0px_0px_#2A2A2A] flex flex-col justify-between gap-6">
+              <div>
+                <div className="w-11 h-11 rounded-xl border-2 border-black bg-[#25D366] text-black flex items-center justify-center shadow-[2px_2px_0px_0px_#000] mb-4">
+                  <MessageCircle size={22} className="stroke-[2.5]" />
                 </div>
-                
-                <div className="mt-8 pt-4 border-t-2 border-black/10 dark:border-[#2A2A2A] flex items-center justify-between">
-                  <div>
-                    <div className="font-display font-black text-gray-950 dark:text-[#FAFAFA] text-lg">
-                      {testimonial.name}
-                    </div>
-                    <div className="text-xs font-bold text-gray-600 dark:text-[#8A8A8A] mt-0.5">
-                      {testimonial.role}
-                    </div>
-                  </div>
-                  <span className="px-2 py-1 rounded-md border-2 border-black bg-[#2CD6EB] text-black font-display font-extrabold text-[11px] uppercase tracking-wider shadow-[2px_2px_0px_0px_#000]">
-                    {testimonial.campus}
-                  </span>
-                </div>
+                <h3 className="font-display font-black text-xl text-gray-950 dark:text-[#FAFAFA] mb-2">
+                  Try Auntie Chioma Live
+                </h3>
+                <p className="text-sm text-gray-700 dark:text-[#B5B5B5] font-medium leading-relaxed">
+                  Chat with our live WhatsApp demo assistant in English or Pidgin to see exactly what your customers experience.
+                </p>
               </div>
-            ))}
+              <a
+                href={DEMO_WA_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 font-display font-extrabold text-sm text-[#D94C20] dark:text-[#FA6131] hover:underline underline-offset-4"
+              >
+                <span>Open WhatsApp Demo</span>
+                <ArrowRight size={15} className="stroke-[2.5]" />
+              </a>
+            </div>
+
+            <div className="rounded-2xl border-3 border-black dark:border-[#2E2E2E] bg-white dark:bg-[#171717] p-6 sm:p-7 shadow-[5px_5px_0px_0px_#000] dark:shadow-[5px_5px_0px_0px_#2A2A2A] flex flex-col justify-between gap-6">
+              <div>
+                <div className="w-11 h-11 rounded-xl border-2 border-black bg-[#FFE600] text-black flex items-center justify-center shadow-[2px_2px_0px_0px_#000] mb-4">
+                  <Mail size={22} className="stroke-[2.5]" />
+                </div>
+                <h3 className="font-display font-black text-xl text-gray-950 dark:text-[#FAFAFA] mb-2">
+                  Direct Onboarding Support
+                </h3>
+                <p className="text-sm text-gray-700 dark:text-[#B5B5B5] font-medium leading-relaxed">
+                  Need help digitizing your menu or linking your bank account? Reach our team directly by email or WhatsApp support.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-4 text-sm font-display font-extrabold">
+                <a
+                  href={`mailto:${SUPPORT_EMAIL}`}
+                  className="text-gray-950 dark:text-[#FAFAFA] hover:underline underline-offset-4"
+                >
+                  {SUPPORT_EMAIL}
+                </a>
+                <a
+                  href={SUPPORT_WA_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#128C7E] dark:text-[#25D366] hover:underline underline-offset-4"
+                >
+                  WhatsApp Support
+                </a>
+              </div>
+            </div>
+
+            <div className="rounded-2xl border-3 border-black dark:border-[#2E2E2E] bg-white dark:bg-[#171717] p-6 sm:p-7 shadow-[5px_5px_0px_0px_#000] dark:shadow-[5px_5px_0px_0px_#2A2A2A] flex flex-col justify-between gap-6">
+              <div>
+                <div className="w-11 h-11 rounded-xl border-2 border-black bg-[#2CD6EB] text-black flex items-center justify-center shadow-[2px_2px_0px_0px_#000] mb-4">
+                  <ShieldCheck size={22} className="stroke-[2.5]" />
+                </div>
+                <h3 className="font-display font-black text-xl text-gray-950 dark:text-[#FAFAFA] mb-2">
+                  Clear Legal &amp; Data Terms
+                </h3>
+                <p className="text-sm text-gray-700 dark:text-[#B5B5B5] font-medium leading-relaxed">
+                  Review our NDPA-aligned privacy policy, customer fee disclosures, and vendor terms upfront, with no fine-print surprises.
+                </p>
+              </div>
+              <div className="flex items-center gap-4 text-sm font-display font-extrabold">
+                <Link
+                  to="/privacy"
+                  className="text-gray-950 dark:text-[#FAFAFA] hover:underline underline-offset-4"
+                >
+                  Privacy Policy
+                </Link>
+                <Link
+                  to="/terms"
+                  className="text-gray-950 dark:text-[#FAFAFA] hover:underline underline-offset-4"
+                >
+                  Terms of Service
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 5. Neo-Brutalist Billboard CTA Section */}
-      <section className="py-20 md:py-28 bg-[#FAF7EE] dark:bg-[#0D0D0D]">
-        <div className="max-w-5xl mx-auto px-6">
+      {/* 6. Final Billboard CTA Section */}
+      <section className="py-16 md:py-24 bg-[#FAF7EE] dark:bg-[#0D0D0D]">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6">
           <div className="relative rounded-3xl border-4 border-black bg-[#FA6131] text-white p-8 md:p-14 shadow-[8px_8px_0px_0px_#000] dark:shadow-[8px_8px_0px_0px_#FFE600] text-center overflow-hidden">
-            
+
             {/* Top Sticker Badge */}
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#FFE600] text-black font-display font-black text-xs uppercase tracking-wider border-2 border-black shadow-[2px_2px_0px_0px_#000] mb-5">
               <Rocket size={13} className="stroke-[2.5]" />
-              <span>ONBOARD IN 5 MINUTES</span>
+              <span>EARLY VENDOR PILOT • FREE ACCESS</span>
             </div>
 
             <h2 className="text-3xl md:text-5xl lg:text-6xl font-display font-black tracking-tight text-white leading-tight max-w-2xl mx-auto text-balance">
-              Ready to scale your Bukka revenue?
+              Ready to turn WhatsApp chats into paid orders?
             </h2>
-            
+
             <p className="mt-4 text-orange-50 text-lg md:text-xl font-medium max-w-xl mx-auto">
-              Equip your tables with smart QR codes and let Auntie Chioma handle the crowd while your bank collects green alerts.
+              Create your digital menu, share your store link or QR code, and let Auntie Chioma handle orders while you cook.
             </p>
 
             <div className="mt-8 flex flex-col sm:flex-row justify-center items-center gap-4">
@@ -589,21 +859,21 @@ const LandingPage = () => {
                 className="inline-flex items-center justify-center gap-2 px-8 py-4 font-display font-black text-lg bg-white hover:bg-[#FFE600] text-black rounded-xl border-3 border-black shadow-[4px_4px_0px_0px_#000] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[2px_2px_0px_0px_#000] active:translate-x-1 active:translate-y-1 active:shadow-none transition-all cursor-pointer"
               >
                 <Wallet size={22} className="stroke-[2.5]" />
-                <span>Set Up Your Kitchen</span>
+                <span>Start Your Free Store</span>
                 <Zap size={18} className="stroke-[2.5] fill-current" />
               </Link>
             </div>
 
             {/* Micro guarantee badge */}
             <div className="mt-6 flex items-center justify-center gap-2 text-xs font-display font-bold text-orange-100">
-              <Check size={16} className="stroke-[3]" />
-              <span>Zero setup fees • Cancel anytime • Direct bank payouts</span>
+              <Check size={16} className="stroke-[3] shrink-0" />
+              <span>₦0 vendor pilot fee • Set up in minutes • Daily settlement or instant withdrawal</span>
             </div>
           </div>
         </div>
       </section>
 
-    </div>
+    </main>
   );
 };
 

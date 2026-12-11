@@ -47,7 +47,7 @@ const OfflineBanner = () => {
           <div className="flex items-center gap-2.5 min-w-0">
             <WifiOff size={18} className="shrink-0 stroke-[2.5]" />
             <p className="font-display font-bold text-xs sm:text-sm leading-snug">
-              You&apos;re offline. Your screen is safe — check your signal.
+              You&apos;re offline. Your screen is safe. Check your signal.
             </p>
           </div>
           <button
@@ -63,7 +63,7 @@ const OfflineBanner = () => {
         <div className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border-2 border-black bg-[#25D366] text-black shadow-[4px_4px_0px_0px_#000]">
           <CheckCircle2 size={17} className="stroke-[2.5]" />
           <p className="font-display font-extrabold text-xs sm:text-sm">
-            Back online — you&apos;re good to go.
+            Back online. You&apos;re good to go.
           </p>
         </div>
       )}

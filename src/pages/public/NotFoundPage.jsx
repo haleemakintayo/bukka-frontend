@@ -8,6 +8,7 @@ import {
   UtensilsCrossed,
   Zap,
 } from 'lucide-react';
+import { usePageMeta } from '../../hooks/usePageMeta';
 
 const quickLinks = [
   {
@@ -36,6 +37,12 @@ const quickLinks = [
 const NotFoundPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
+
+  usePageMeta({
+    title: 'Page Not Found | Bukka AI',
+    description: 'The page you requested could not be found on Bukka AI.',
+    noIndex: true,
+  });
 
   return (
     <main className="min-h-[calc(100vh-5rem)] bg-[#FAF7EE] dark:bg-[#0D0D0D] text-gray-950 dark:text-[#FAFAFA] flex items-center justify-center px-4 sm:px-6 py-16 sm:py-24 transition-colors">
